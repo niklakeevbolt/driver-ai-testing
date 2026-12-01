@@ -238,8 +238,8 @@ export default function SidebarScreen({ goBack }) {
       <div className="scroll-content relative min-h-0 flex-1 overflow-x-hidden">
         <HeaderGradient color={tierColors.bg} tops={isRewardsPage ? [-415, -294] : undefined} />
 
-        <div className="relative h-[100px] w-full shrink-0">
-          <div className="flex h-14 items-center px-3 pt-2" style={{ marginTop: 44 }}>
+        <div className="relative h-[100px] w-full shrink-0 pt-11">
+          <div className="flex h-14 items-center px-3 pt-2">
             <button
               type="button"
               className="flex size-12 items-center justify-center"
