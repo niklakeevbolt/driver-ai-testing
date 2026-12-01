@@ -1,34 +1,30 @@
-import coinGoldVideo from '../../assets/rewards/coin-gold.webm'
 import { useDriverTier } from '../../context/DriverTierContext.jsx'
 import { TIER_COLORS } from '../../data/rewards.js'
 import { tierName } from '../../data/tierFlow.js'
+import FrameSequence from './FrameSequence.jsx'
 import HeaderGradient from './HeaderGradient.jsx'
 import { PageNavigationBar } from './PageNavigation.jsx'
 import RewardsPanel from './RewardsPanel.jsx'
 import TierCoin from './TierCoin.jsx'
 
-/** Animated coins (transparent WebM); tiers without one fall back to the static coin. */
-const COIN_VIDEOS = { gold: coinGoldVideo }
+const sortedUrls = (modules) =>
+  Object.entries(modules)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, url]) => url)
 
-/** Figma "coin_transparent": a 124px frame cropped by the 87px icon slot. */
+/**
+ * Spinning coins as 24fps PNG sequences, already cropped to the 87px slot that clips Figma's
+ * 124px "coin_transparent" frame. Tiers without one fall back to the static coin.
+ */
+const COIN_SEQUENCES = {
+  gold: sortedUrls(import.meta.glob('../../assets/rewards/coin-gold-frames/*.png', { eager: true, import: 'default' })),
+}
+
 function HeroCoin({ tier }) {
-  const video = COIN_VIDEOS[tier]
+  const frames = COIN_SEQUENCES[tier]
   return (
-    <div className="flex size-[87px] items-center justify-center overflow-clip pt-[3px]" aria-hidden="true">
-      {video ? (
-        <video
-          key={tier}
-          src={video}
-          autoPlay
-          loop
-          muted
-          playsInline
-          disablePictureInPicture
-          className="pointer-events-none size-[124px] max-w-none shrink-0"
-        />
-      ) : (
-        <TierCoin tier={tier} size={84} />
-      )}
+    <div className={`flex size-[87px] items-center justify-center ${frames ? '' : 'pt-[3px]'}`} aria-hidden="true">
+      {frames ? <FrameSequence key={tier} frames={frames} size={87} /> : <TierCoin tier={tier} size={84} />}
     </div>
   )
 }
