@@ -10,6 +10,7 @@ import RidesScreen from './screens/RidesScreen'
 import SafetyScreen from './screens/SafetyScreen'
 import SideMenu from './components/SideMenu'
 import DevSidebar, { TopBar } from './components/DevSidebar'
+import MobileSettingsSheet from './components/MobileSettingsSheet'
 import PhoneFrame from './components/PhoneFrame'
 import InspectOverlay from './components/InspectOverlay'
 import InspectPanel from './components/InspectPanel'
@@ -244,6 +245,7 @@ export default function App() {
         data-mode={darkMode ? 'dark' : 'light'}
       >
         {phoneContent}
+        <MobileSettingsSheet {...sidebarProps} />
       </div>
     )
   }

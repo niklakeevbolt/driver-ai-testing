@@ -254,18 +254,19 @@ export default function DevSidebar({
   scenario,
   onScenarioChange,
   onClose,
+  sheet = false,
 }) {
   return (
     <div
       style={{
-        width: 380,
+        width: sheet ? '100%' : 380,
         background: 'var(--color-layer-floor-0-grouped)',
-        borderRight: '1px solid rgba(0,0,0,0.08)',
+        borderRight: sheet ? 'none' : '1px solid rgba(0,0,0,0.08)',
         fontFamily: FONT,
         flexShrink: 0,
         display: 'flex',
         flexDirection: 'column',
-        height: '100vh',
+        height: sheet ? '100%' : '100vh',
         overflow: 'hidden',
       }}
     >
