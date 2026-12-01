@@ -1,12 +1,8 @@
 import iconDiamond from '../../assets/rewards/icon-diamond.svg'
 import airport from '../../assets/rewards/illustrations/airport.png'
 import areaMap from '../../assets/rewards/illustrations/area-map.png'
-import bankCard from '../../assets/rewards/illustrations/bank-card.png'
 import chat from '../../assets/rewards/illustrations/chat-question.png'
-import clock from '../../assets/rewards/illustrations/clock.png'
 import gasStation from '../../assets/rewards/illustrations/gas-station.png'
-import giftBox from '../../assets/rewards/illustrations/gift-box.png'
-import hourglass from '../../assets/rewards/illustrations/hourglass.png'
 import mapPin from '../../assets/rewards/illustrations/map-pin.png'
 import moneyStack from '../../assets/rewards/illustrations/money-stack.png'
 import shield from '../../assets/rewards/illustrations/shield.png'
@@ -26,12 +22,8 @@ import { PointsLadder } from './TierTrack.jsx'
 const ILLUSTRATIONS = {
   airport,
   areaMap,
-  bankCard,
   chat,
-  clock,
   gasStation,
-  giftBox,
-  hourglass,
   mapPin,
   moneyStack,
   shield,

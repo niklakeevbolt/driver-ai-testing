@@ -366,15 +366,7 @@ const fuelCard = (tier) => ({
   image: 'gasStation',
 })
 
-const airportCard = {
-  id: 'airport-queue',
-  value: 'Priority',
-  title: 'Airport queue',
-  message: 'Move up the queue faster',
-  image: 'airport',
-}
-
-/** The profile's "Your … rewards" cards: each tier's headline benefits from the board. */
+/** The profile's "Your … rewards" cards: each tier's top 3 benefits from the board (Bronze has only 2). */
 const TIER_HIGHLIGHTS = {
   bronze: [
     { id: 'early-cashout', value: 'Free', title: 'Early cashout', message: '1 free early cashout', image: 'moneyStack' },
@@ -384,26 +376,21 @@ const TIER_HIGHLIGHTS = {
     commissionCard('silver'),
     fuelCard('silver'),
     { id: 'support', value: 'Faster', title: 'Priority support', message: 'Get to an agent sooner', image: 'chat' },
-    { id: 'scheduled', value: '6 hours', title: 'Scheduled rides', message: 'See rides booked ahead', image: 'clock' },
   ],
   gold: [
     commissionCard('gold'),
-    airportCard,
+    { id: 'airport-queue', value: 'Priority', title: 'Airport queue', message: 'Move up the queue faster', image: 'airport' },
     fuelCard('gold'),
-    { id: 'bolt-plus', value: '3 months', title: 'Bolt Plus', message: 'Free membership', image: 'giftBox' },
-    { id: 'scheduled-early', value: '7 days', title: 'Early scheduled rides', message: 'See rides before others', image: 'hourglass' },
   ],
   platinum: [
     commissionCard('platinum'),
     { id: 'area-preference', value: 'Top areas', title: 'Area preference', message: 'In the areas you prefer', image: 'areaMap' },
     fuelCard('platinum'),
-    { id: 'bolt-money', value: 'Cashback', title: 'Bolt Money card', message: 'On fuel and EV charging', image: 'bankCard' },
   ],
   diamond: [
     commissionCard('diamond'),
     { id: 'tier-protection', value: 'Protected', title: 'Tier protection', message: 'Keep Diamond after a bad month', image: 'shield' },
     fuelCard('diamond'),
-    airportCard,
   ],
 }
 
