@@ -4,6 +4,7 @@ import partnerShell from '../../assets/rewards/partner-shell.png'
 import partnerDivider from '../../assets/rewards/partner-divider.svg'
 import iconChevronRight from '../../assets/rewards/icon-chevron-right.svg'
 import { useDriverTier } from '../../context/DriverTierContext.jsx'
+import { TIER_COLORS } from '../../data/rewards.js'
 import { getTierBenefits } from '../../data/tierFlow.js'
 import { BENEFIT_ICONS } from './benefitIcons.js'
 import CardDivider from './CardDivider.jsx'
@@ -14,11 +15,14 @@ import TierSelector, { TierSwitch, useTierView } from './TierSelector.jsx'
 
 const PARTNER_LOGOS = { circleK: partnerCircleK, shell: partnerShell }
 
-function PartnerCard({ name, description, logo, discount, layout }) {
+function PartnerCard({ tier, name, description, logo, discount, layout }) {
+  const colors = TIER_COLORS[tier]
+
   return (
     <button
       type="button"
-      className="relative h-[118px] w-[312px] shrink-0 rounded-[16px] bg-neutral-secondary text-start"
+      className="relative h-[118px] w-[312px] shrink-0 rounded-[16px] text-start transition-colors duration-300"
+      style={{ backgroundColor: colors.bg }}
     >
       <div className="absolute inset-x-6 flex items-center gap-4" style={{ top: layout.contentTop }}>
         <img alt="" src={PARTNER_LOGOS[logo]} className="size-16 shrink-0" />
@@ -29,8 +33,8 @@ function PartnerCard({ name, description, logo, discount, layout }) {
         <img alt="" src={iconChevronRight} className="size-6 shrink-0 rtl:-scale-x-100" />
       </div>
       <span
-        className="absolute flex h-5 items-center rounded-[4px] bg-[#8aa1b1] ps-2 bolt-font-body-s-compact-accent text-[#fafafb]"
-        style={layout.badge}
+        className="absolute flex h-5 items-center rounded-[4px] ps-2 bolt-font-body-s-compact-accent"
+        style={{ ...layout.badge, backgroundColor: colors.solid, color: colors.onSolid }}
       >
         {discount}
       </span>
@@ -66,7 +70,7 @@ export default function TierBenefitsPage({ initialTier, onBack, onOpenBenefit })
               />
               <div className="flex gap-2 overflow-x-auto px-6 pt-3 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {discounts.partners.map((partner) => (
-                  <PartnerCard key={partner.id} {...partner} />
+                  <PartnerCard key={partner.id} tier={tier} {...partner} />
                 ))}
               </div>
             </>

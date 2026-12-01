@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { TIER_COLORS } from '../../data/rewards.js'
 import { TIER_LADDER_ORDER, isTierReached, tierRank } from '../../data/tierFlow.js'
 import TierCoin from './TierCoin.jsx'
 
 const SELECTED_COIN = 47
-const UNSELECTED_COIN = 40
+const UNSELECTED_COIN = 34
 
 /** The tier a Requirements / Benefits page is showing, plus which way the last switch moved (-1, 0, 1). */
 export function useTierView(initialTier) {
@@ -33,6 +34,7 @@ export default function TierSelector({ selected, driverTier, onSelect }) {
     <ul className="flex w-full gap-1 px-4 pt-2 pb-4" aria-label="Tiers">
       {TIER_LADDER_ORDER.map(({ tier, name }) => {
         const isSelected = tier === selected
+        const isCurrent = tier === driverTier
 
         return (
           <li key={tier} className="flex min-w-0 flex-1">
@@ -40,6 +42,7 @@ export default function TierSelector({ selected, driverTier, onSelect }) {
               type="button"
               className="flex min-w-0 flex-1 flex-col items-center gap-1.5"
               aria-pressed={isSelected}
+              aria-label={isCurrent ? `${name}, your current level` : name}
               onClick={() => onSelect?.(tier)}
             >
               <span className="flex size-12 items-center justify-center">
@@ -63,6 +66,16 @@ export default function TierSelector({ selected, driverTier, onSelect }) {
                   {name}
                 </span>
               )}
+              <span
+                className={`-mt-1 flex h-4 items-center gap-1 bolt-font-body-xs-compact-accent ${
+                  isCurrent ? '' : 'invisible'
+                }`}
+                style={{ color: TIER_COLORS[tier].text }}
+                aria-hidden="true"
+              >
+                <span className="size-1.5 rounded-full" style={{ backgroundColor: TIER_COLORS[tier].solid }} />
+                Current
+              </span>
             </button>
           </li>
         )

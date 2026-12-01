@@ -1,32 +1,42 @@
-import offerPercent from '../../assets/rewards/offer-percent.png'
-import offerCalendarClock from '../../assets/rewards/offer-calendar-clock.png'
 import iconDiamond from '../../assets/rewards/icon-diamond.svg'
+import airport from '../../assets/rewards/illustrations/airport.png'
+import areaMap from '../../assets/rewards/illustrations/area-map.png'
+import bankCard from '../../assets/rewards/illustrations/bank-card.png'
+import chat from '../../assets/rewards/illustrations/chat-question.png'
+import clock from '../../assets/rewards/illustrations/clock.png'
+import gasStation from '../../assets/rewards/illustrations/gas-station.png'
+import giftBox from '../../assets/rewards/illustrations/gift-box.png'
+import hourglass from '../../assets/rewards/illustrations/hourglass.png'
+import mapPin from '../../assets/rewards/illustrations/map-pin.png'
+import moneyStack from '../../assets/rewards/illustrations/money-stack.png'
+import shield from '../../assets/rewards/illustrations/shield.png'
+import walletCoins from '../../assets/rewards/illustrations/wallet-coins.png'
 import { useDriverTier } from '../../context/DriverTierContext.jsx'
-import { REWARD_OFFERS, TIER_COLORS } from '../../data/rewards.js'
-import { getUnlockSummary, ladderPosition, tierName } from '../../data/tierFlow.js'
+import { TIER_COLORS } from '../../data/rewards.js'
+import { getTierHighlights, getUnlockSummary, tierName } from '../../data/tierFlow.js'
 import { BENEFIT_ICONS } from './benefitIcons.js'
 import CardDivider from './CardDivider.jsx'
 import ListRow, { LockedBadge, MetBadge } from './ListRow.jsx'
 import SectionHeader from './SectionHeader.jsx'
 import TierCoin from './TierCoin.jsx'
-import TierTrack from './TierTrack.jsx'
+import TierDiamond from './TierDiamond.jsx'
+import { PointsLadder } from './TierTrack.jsx'
 
-/** Figma crops: each illustration overflows the 82px card and is clipped by it. */
-const OFFER_IMAGES = {
-  percent: {
-    src: offerPercent,
-    frame: { width: 76, height: 100 },
-    crop: { width: '138.46%', height: '105.88%', left: '-32.21%', top: '14.71%' },
-  },
-  calendar: {
-    src: offerCalendarClock,
-    frame: { width: 73, height: 104 },
-    crop: { width: '166.01%', height: '86.73%', left: '-20.32%', top: '14.1%' },
-    mirrored: true,
-  },
+/** Clay • Illustrations, Common objects (200×148 frames). */
+const ILLUSTRATIONS = {
+  airport,
+  areaMap,
+  bankCard,
+  chat,
+  clock,
+  gasStation,
+  giftBox,
+  hourglass,
+  mapPin,
+  moneyStack,
+  shield,
+  walletCoins,
 }
-
-const LADDER_CENTERS = { bronze: 9, silver: 67, gold: 209, platinum: 268, diamond: 317 }
 
 /** Sits the 20px coin on the 25px Heading XS line the way the Figma title does. */
 const TITLE_COIN_CLASS = 'mx-1 inline-block align-[-1px]'
@@ -35,53 +45,51 @@ function TierLabel({ tier }) {
   return <span style={{ color: TIER_COLORS[tier].text }}>{tierName(tier)}</span>
 }
 
-function OfferCard({ title, message, image, background }) {
-  const { src, frame, crop, mirrored } = OFFER_IMAGES[image]
+/** Tier-tinted card: a glow of the tier colour behind the illustration and a light sheen on top. */
+function HighlightCard({ tier, value, title, message, image, onClick }) {
+  const colors = TIER_COLORS[tier]
 
   return (
     <button
       type="button"
-      className="flex h-[82px] w-[327px] shrink-0 items-center gap-3 overflow-clip rounded-[12px] py-3.5 pr-6 text-left transition-colors duration-300"
-      style={{ backgroundColor: background }}
+      onClick={onClick}
+      className="relative h-[148px] w-[264px] shrink-0 overflow-hidden rounded-[20px] text-left shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-transform duration-200 active:scale-[0.98]"
+      style={{
+        backgroundColor: colors.bg,
+        backgroundImage: [
+          `radial-gradient(75% 85% at 85% 20%, ${colors.solid}59 0%, ${colors.solid}00 70%)`,
+          'linear-gradient(200deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.65) 100%)',
+        ].join(', '),
+      }}
     >
-      <div
-        className={`relative shrink-0 overflow-hidden ${mirrored ? '-scale-x-100' : ''}`}
-        style={frame}
+      <span
+        className="pointer-events-none absolute inset-0 rounded-[20px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.7)]"
         aria-hidden="true"
-      >
-        <img alt="" src={src} draggable={false} className="absolute max-w-none" style={crop} />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col text-primary">
-        <span className="bolt-font-body-s-accent">{title}</span>
-        <span className="bolt-font-body-s-regular">{message}</span>
+      />
+      <span className="absolute right-4 bottom-4" style={{ color: colors.solid }} aria-hidden="true">
+        <TierDiamond size={14} />
+        <TierDiamond size={8} className="absolute -top-2 -left-2.5 opacity-60" />
+      </span>
+      <img
+        alt=""
+        src={ILLUSTRATIONS[image]}
+        draggable={false}
+        className="pointer-events-none absolute top-0 -right-2 h-[89px] w-[120px] max-w-none"
+      />
+      <div className="relative flex h-full flex-col p-4 pe-10">
+        <span className="whitespace-nowrap bolt-font-heading-m-accent" style={{ color: colors.text }}>
+          {value}
+        </span>
+        <span className="mt-auto bolt-font-body-s-accent text-primary">{title}</span>
+        <span className="bolt-font-body-s-regular text-secondary">{message}</span>
       </div>
     </button>
   )
 }
 
-/** Variant 1 draws an 8px track filled in the target tier colour; variant 2 a 4px grey one, centred on the same line. */
-const TRACK_STYLES = {
-  tabs: { height: 8, className: 'mt-4', wrapperClassName: 'pb-4', track: 'bg-active-neutral-secondary' },
-  page: {
-    height: 4,
-    className: 'mt-[18px]',
-    wrapperClassName: 'pb-[18px]',
-    track: 'bg-neutral-secondary-hard',
-    fill: 'var(--color-content-tertiary)',
-  },
-}
-
-/** The tier being worked toward is the 24px "next tier" marker. */
-function PointsProgress({ points, goal, target, variant }) {
-  const trackStyle = TRACK_STYLES[variant]
-  const coins = Object.entries(LADDER_CENTERS).map(([tier, center]) => ({
-    tier,
-    center,
-    size: tier === target ? 24 : 20,
-  }))
-
+function PointsProgress({ points, goal }) {
   return (
-    <div className={`px-6 pt-4 ${trackStyle.wrapperClassName}`}>
+    <div className="px-6 pt-4 pb-0.5">
       <div className="flex items-center justify-between gap-2">
         <span className="bolt-font-body-m-regular text-primary">Bolt Points</span>
         <span className="flex whitespace-pre">
@@ -89,15 +97,7 @@ function PointsProgress({ points, goal, target, variant }) {
           <span className="bolt-font-body-m-regular text-secondary"> / {goal}</span>
         </span>
       </div>
-      <TierTrack
-        className={trackStyle.className}
-        coins={coins}
-        fill={ladderPosition(points, LADDER_CENTERS)}
-        height={trackStyle.height}
-        trackClassName={trackStyle.track}
-        fillColor={trackStyle.fill ?? TIER_COLORS[target].text}
-        coinShadow
-      />
+      <PointsLadder points={points} className="mt-0.5" />
     </div>
   )
 }
@@ -125,14 +125,8 @@ export default function RewardsPanel({ onOpenRequirements, onOpenBenefits, varia
         onAction={() => onOpenBenefits(driverTier)}
       />
       <div className="flex gap-3 overflow-x-auto px-6 pt-3 pb-[26px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {REWARD_OFFERS.map((reward) => (
-          <OfferCard
-            key={reward.id}
-            title={reward.title}
-            message={reward.message}
-            image={reward.image}
-            background={TIER_COLORS[driverTier].bg}
-          />
+        {getTierHighlights(driverTier).map((reward) => (
+          <HighlightCard key={reward.id} tier={driverTier} {...reward} onClick={() => onOpenBenefits(driverTier)} />
         ))}
       </div>
 
@@ -167,7 +161,7 @@ export default function RewardsPanel({ onOpenRequirements, onOpenBenefits, varia
           </div>
           <span className="absolute inset-x-6 bottom-0 border-b border-separator" aria-hidden="true" />
         </div>
-        <PointsProgress points={summary.points} goal={summary.pointsTarget} target={target} variant={variant} />
+        <PointsProgress points={summary.points} goal={summary.pointsTarget} />
       </section>
 
       <div className="mt-2">

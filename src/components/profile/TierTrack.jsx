@@ -1,9 +1,29 @@
+import { ladderPosition } from '../../data/tierFlow.js'
 import TierCoin from './TierCoin.jsx'
 
 /** Coin centres and fill widths are Figma px on a 327px track; they scale with the real width. */
 const FIGMA_TRACK_WIDTH = 327
 
 const pct = (px) => `${(px / FIGMA_TRACK_WIDTH) * 100}%`
+
+const LADDER_CENTERS = { bronze: 10, silver: 67, gold: 209, platinum: 268, diamond: 315 }
+const LADDER = Object.entries(LADDER_CENTERS).map(([tier, center]) => ({ tier, center, size: 24 }))
+
+/** The Requirements page's points ladder, shared by the profile. */
+export function PointsLadder({ points, className = '' }) {
+  return (
+    <div className={`flex h-9 items-center ${className}`}>
+      <TierTrack
+        coins={LADDER}
+        fill={ladderPosition(points, LADDER_CENTERS)}
+        height={4}
+        trackClassName="bg-neutral-secondary-hard"
+        fillColor="var(--color-static-content-tertiary-dark)"
+        coinShadow="tight"
+      />
+    </div>
+  )
+}
 
 export default function TierTrack({
   coins,

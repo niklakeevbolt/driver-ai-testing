@@ -1,14 +1,11 @@
 import { useDriverTier } from '../../context/DriverTierContext.jsx'
-import { getTierRequirements, ladderPosition, nextTier } from '../../data/tierFlow.js'
+import { getTierRequirements, nextTier } from '../../data/tierFlow.js'
 import CardDivider from './CardDivider.jsx'
 import ListRow, { MetBadge, ValueChange } from './ListRow.jsx'
 import { PageNavigationBar, PageTitle } from './PageNavigation.jsx'
 import SectionHeader from './SectionHeader.jsx'
 import TierSelector, { TierSwitch, useTierView } from './TierSelector.jsx'
-import TierTrack from './TierTrack.jsx'
-
-const LADDER_CENTERS = { bronze: 10, silver: 67, gold: 209, platinum: 268, diamond: 315 }
-const LADDER = Object.entries(LADDER_CENTERS).map(([tier, center]) => ({ tier, center, size: 24 }))
+import { PointsLadder } from './TierTrack.jsx'
 
 function RequirementEnd({ row }) {
   if (row.note) return <span className="py-0.5 bolt-font-body-m-compact-regular text-secondary">{row.note}</span>
@@ -35,15 +32,8 @@ export default function TierRequirementsPage({ initialTier, onBack }) {
         <TierSwitch key={`content-${tier}`} dir={dir} delayed>
           <SectionHeader title={progress.title} subtitle={progress.subtitle} spacingClassName="pt-6 pb-2" />
           <ListRow title={pointsRow.label} end={<RequirementEnd row={pointsRow} />} />
-          <div className="flex h-9 items-center px-6 pb-4">
-            <TierTrack
-              coins={LADDER}
-              fill={ladderPosition(stats.points, LADDER_CENTERS)}
-              height={4}
-              trackClassName="bg-neutral-secondary-hard"
-              fillColor="var(--color-static-content-tertiary-dark)"
-              coinShadow="tight"
-            />
+          <div className="px-6 pb-4">
+            <PointsLadder points={stats.points} />
           </div>
           {otherRows.map((row, index) => (
             <ListRow

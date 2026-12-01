@@ -161,7 +161,17 @@ const CATEGORIES = [
 /** Like the Gold design, only Live and Planned items are shown; Idea and Blocked stay off-screen. */
 const SHOWN_STATUSES = new Set(['live', 'planned'])
 
-const commission = (percent) => `${percent}% cashback on commission after 150 rides.`
+const COMMISSION_CASHBACK = { silver: 0.3, gold: 0.8, platinum: 1.6, diamond: 2.4 }
+
+/** Partner discounts grow with the tier; the board lists the partners, the rates are prototype values. */
+const PARTNER_DISCOUNTS = {
+  silver: { 'circle-k': 5, shell: 3 },
+  gold: { 'circle-k': 8, shell: 5 },
+  platinum: { 'circle-k': 10, shell: 7 },
+  diamond: { 'circle-k': 15, shell: 10 },
+}
+
+const commission = (tier) => `${COMMISSION_CASHBACK[tier]}% cashback on commission after 150 rides.`
 
 /**
  * `from` is the tier where a benefit unlocks, `until` the last tier that has it. `versions` lists
@@ -189,10 +199,10 @@ const BENEFITS = [
     status: 'live',
     title: 'Commission cashback',
     versions: [
-      { from: 'silver', subtitle: commission(0.3) },
-      { from: 'gold', subtitle: commission(0.8) },
-      { from: 'platinum', subtitle: commission(1.6) },
-      { from: 'diamond', subtitle: commission(2.4) },
+      { from: 'silver', subtitle: commission('silver') },
+      { from: 'gold', subtitle: commission('gold') },
+      { from: 'platinum', subtitle: commission('platinum') },
+      { from: 'diamond', subtitle: commission('diamond') },
     ],
   },
   { id: 'busy-hour', category: 'earnings', from: 'gold', status: 'planned', title: 'Busy-hour cashback', subtitle: 'Extra cashback on rides in busy hours.' },
@@ -244,7 +254,6 @@ const DISCOUNTS = {
       name: 'Circle K',
       description: 'Discounts for goods, cleaning\nservice and fuel',
       logo: 'circleK',
-      discount: '5%',
       layout: { contentTop: 16, badge: { left: 34, top: 71, width: 43 } },
     },
     {
@@ -252,7 +261,6 @@ const DISCOUNTS = {
       name: 'Shell',
       description: 'Fuel discounts, goods and cleaning',
       logo: 'shell',
-      discount: '3%',
       layout: { contentTop: 23, badge: { left: 32, top: 74, width: 47 } },
     },
   ],
@@ -299,7 +307,15 @@ export function getTierBenefits(tier, driverTier) {
   return {
     title: `${tierName(tier)} benefits`,
     subtitle: benefitsSubtitle(tier, driverTier),
-    discounts: hasDiscounts ? DISCOUNTS : null,
+    discounts: hasDiscounts
+      ? {
+          ...DISCOUNTS,
+          partners: DISCOUNTS.partners.map((partner) => ({
+            ...partner,
+            discount: `${PARTNER_DISCOUNTS[tier][partner.id]}%`,
+          })),
+        }
+      : null,
     sections,
   }
 }
@@ -331,6 +347,67 @@ export function getUnlockSummary(driverTier) {
     },
   }
 }
+
+/* ─── Current tier highlights ───────────────────────────────────── */
+
+const commissionCard = (tier) => ({
+  id: 'commission',
+  value: `${COMMISSION_CASHBACK[tier]}%`,
+  title: 'Commission cashback',
+  message: 'After 150 rides',
+  image: 'walletCoins',
+})
+
+const fuelCard = (tier) => ({
+  id: 'fuel',
+  value: `${PARTNER_DISCOUNTS[tier]['circle-k']}%`,
+  title: 'Fuel discount',
+  message: 'At Circle K and Shell',
+  image: 'gasStation',
+})
+
+const airportCard = {
+  id: 'airport-queue',
+  value: 'Priority',
+  title: 'Airport queue',
+  message: 'Move up the queue faster',
+  image: 'airport',
+}
+
+/** The profile's "Your … rewards" cards: each tier's headline benefits from the board. */
+const TIER_HIGHLIGHTS = {
+  bronze: [
+    { id: 'early-cashout', value: 'Free', title: 'Early cashout', message: '1 free early cashout', image: 'moneyStack' },
+    { id: 'destination', value: '1 a day', title: 'Destination trips', message: 'Trips towards your destination', image: 'mapPin' },
+  ],
+  silver: [
+    commissionCard('silver'),
+    fuelCard('silver'),
+    { id: 'support', value: 'Faster', title: 'Priority support', message: 'Get to an agent sooner', image: 'chat' },
+    { id: 'scheduled', value: '6 hours', title: 'Scheduled rides', message: 'See rides booked ahead', image: 'clock' },
+  ],
+  gold: [
+    commissionCard('gold'),
+    airportCard,
+    fuelCard('gold'),
+    { id: 'bolt-plus', value: '3 months', title: 'Bolt Plus', message: 'Free membership', image: 'giftBox' },
+    { id: 'scheduled-early', value: '7 days', title: 'Early scheduled rides', message: 'See rides before others', image: 'hourglass' },
+  ],
+  platinum: [
+    commissionCard('platinum'),
+    { id: 'area-preference', value: 'Top areas', title: 'Area preference', message: 'In the areas you prefer', image: 'areaMap' },
+    fuelCard('platinum'),
+    { id: 'bolt-money', value: 'Cashback', title: 'Bolt Money card', message: 'On fuel and EV charging', image: 'bankCard' },
+  ],
+  diamond: [
+    commissionCard('diamond'),
+    { id: 'tier-protection', value: 'Protected', title: 'Tier protection', message: 'Keep Diamond after a bad month', image: 'shield' },
+    fuelCard('diamond'),
+    airportCard,
+  ],
+}
+
+export const getTierHighlights = (driverTier) => TIER_HIGHLIGHTS[driverTier]
 
 /* ─── Benefit detail ────────────────────────────────────────────── */
 
