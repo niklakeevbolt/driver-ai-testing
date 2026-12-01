@@ -1,232 +1,103 @@
-import { useState } from 'react'
-import {
-  Alert,
-  Badge,
-  GhostButton,
-  ListItemLayout,
-  Tabs,
-  TypographyStack,
-} from '@ui'
-import {
-  Alert as AlertIcon,
-  Business,
-  Check,
-  ChevronRight,
-  Clear,
-  DoubleCheck,
-  Settings,
-  Star,
-} from '@icons'
-import TierRewardsIcon from '../components/profile/TierRewardsIcon.jsx'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { GhostButton, Tabs } from '@ui'
+import iconCross from '../assets/profile/icon-cross.svg'
+import iconSettings from '../assets/profile/icon-settings.svg'
+import iconChevronForward from '../assets/profile/icon-chevron-forward.svg'
+import iconChevronRightSmall from '../assets/profile/icon-chevron-right-small.svg'
+import iconStar from '../assets/profile/icon-star.svg'
+import iconQuote from '../assets/profile/icon-quote.svg'
+import BenefitDetailPage from '../components/profile/BenefitDetailPage.jsx'
+import CardDivider from '../components/profile/CardDivider.jsx'
+import HeaderGradient from '../components/profile/HeaderGradient.jsx'
+import PushedPage, { PUSHED_PAGE_EXIT_MS } from '../components/profile/PushedPage.jsx'
+import RewardsPage from '../components/profile/RewardsPage.jsx'
 import RewardsPanel from '../components/profile/RewardsPanel.jsx'
+import TierBenefitsPage from '../components/profile/TierBenefitsPage.jsx'
+import TierRequirementsPage from '../components/profile/TierRequirementsPage.jsx'
+import SectionHeader from '../components/profile/SectionHeader.jsx'
+import TierDiamond from '../components/profile/TierDiamond.jsx'
 import SlidingTabPanels from '../components/SlidingTabPanels.jsx'
 import { useCountry } from '../context/CountryContext.jsx'
-import { AT_RISK_ACTIONS, METRICS, PROFILE } from '../data/profile.js'
+import { useDriverTier } from '../context/DriverTierContext.jsx'
+import { COMPLIMENTS, METRICS, PROFILE } from '../data/profile.js'
+import { TIER_COLORS } from '../data/rewards.js'
+import { formatMetric, tierName } from '../data/tierFlow.js'
 
-/** Chart accent from Figma rating sparkline (warning amber) */
-const RATING_CHART_STROKE = '#FFB200'
-
-function RatingChart() {
-  return (
-    <div className="relative h-10 w-[121px] shrink-0 overflow-clip" aria-hidden="true">
-      <svg
-        className="absolute inset-0 size-full"
-        viewBox="0 0 121 40"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        {[0.25, 30.25, 60.5, 90.75, 120.75].map((x) => (
-          <line
-            key={`v-${x}`}
-            x1={x}
-            y1="0"
-            x2={x}
-            y2="40"
-            stroke="currentColor"
-            strokeOpacity="0.1"
-            strokeWidth="0.5"
-            className="text-primary"
-          />
-        ))}
-        {[0.25, 13.5, 26.75, 39.75].map((y) => (
-          <line
-            key={`h-${y}`}
-            x1="0"
-            y1={y}
-            x2="121"
-            y2={y}
-            stroke="currentColor"
-            strokeOpacity="0.1"
-            strokeWidth="0.5"
-            className="text-primary"
-          />
-        ))}
-        <path
-          d="M5.5 4C54.5 4 38.2 34.4 119.8 34.4"
-          stroke={RATING_CHART_STROKE}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-      {/* End-cap matches Figma content/warning-primary (#9E5B00) + floor fill */}
-      <span
-        className="absolute bottom-px right-[-1px] size-2 rounded-full"
-        style={{ backgroundColor: '#9E5B00' }}
-      />
-      <span className="absolute bottom-[3px] right-0.5 size-1 rounded-full bg-layer-floor-1" />
-    </div>
-  )
-}
-
-function MetricBadge({ badge }) {
-  const icon =
-    badge.icon === 'alert' ? (
-      <AlertIcon />
-    ) : badge.icon === 'double-check' ? (
-      <DoubleCheck />
-    ) : (
-      <Check />
-    )
-
-  return (
-    <Badge variant={badge.variant} size="xs" type="pill">
-      <Badge.Icon icon={icon} />
-      <Badge.Content>{badge.label}</Badge.Content>
-    </Badge>
-  )
-}
-
-function StarRatingCard() {
-  const metric = METRICS.rating
-
+function MetricCard({ label, value, icon, stackLabel = false, className = '' }) {
   return (
     <button
       type="button"
-      className="flex h-[88px] w-full flex-col gap-2 rounded-[12px] bg-neutral-secondary px-4 py-3 text-left"
+      className={`flex flex-col rounded-[12px] bg-neutral-secondary px-4 py-3 text-left ${className}`}
     >
-      <div className="flex w-full flex-col gap-1 rounded-[8px]">
+      <div className="flex w-full flex-1 flex-col justify-between gap-1">
         <div className="flex w-full items-start justify-between">
-          <span className="bolt-font-body-s text-primary">{metric.label}</span>
-          <ChevronRight size="sm" className="shrink-0 text-primary" aria-hidden="true" />
+          <span
+            className={`min-w-0 bolt-font-body-s-regular text-primary ${stackLabel ? 'w-min' : 'flex-1'}`}
+          >
+            {label}
+          </span>
+          <img alt="" src={iconChevronRightSmall} className="size-5 shrink-0" />
         </div>
-        <div className="flex h-10 w-full items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1">
-              <Star size="lg" className="shrink-0 text-primary" aria-hidden="true" />
-              <span className="bolt-font-heading-m-accent whitespace-nowrap text-primary">
-                {metric.value}
-              </span>
-            </div>
-            <MetricBadge badge={metric.badge} />
-          </div>
-          <RatingChart />
+        <div className="flex items-center gap-2">
+          {icon ? <img alt="" src={icon} className="size-6 shrink-0" /> : null}
+          <span className="whitespace-nowrap bolt-font-heading-m-accent text-primary">{value}</span>
         </div>
       </div>
     </button>
   )
 }
 
-function CompactMetricCard({ metric }) {
+function ComplimentRow({ text, separator }) {
   return (
-    <button
-      type="button"
-      className="flex min-w-0 flex-1 flex-col gap-1 rounded-[12px] bg-neutral-secondary px-4 py-3 text-left"
-    >
-      <div className="flex w-full flex-col gap-1 rounded-[8px]">
-        <div className="flex w-full items-start justify-between">
-          <span className="bolt-font-body-s text-primary">{metric.label}</span>
-          <ChevronRight size="sm" className="shrink-0 text-primary" aria-hidden="true" />
-        </div>
-        <div className="flex w-full flex-col gap-0.5">
-          <span className="bolt-font-heading-m-accent text-primary">{metric.value}</span>
-        </div>
+    <div className="relative py-3">
+      <div className="flex min-h-8 items-center">
+        <img alt="" src={iconQuote} className="mr-3 size-6 shrink-0" />
+        <p className="min-w-0 flex-1 py-0.5 bolt-font-body-m-compact-regular text-primary">{text}</p>
       </div>
-      <MetricBadge badge={metric.badge} />
-    </button>
-  )
-}
-
-function AtRiskRow({ label, count, variant, separator }) {
-  return (
-    <div>
-      <ListItemLayout.Root className="min-h-8 gap-2 px-4 py-3">
-        <ListItemLayout.Content className="min-w-0">
-          <TypographyStack>
-            <TypographyStack.Primary className="bolt-font-body-m py-0.5 text-primary">
-              {label}
-            </TypographyStack.Primary>
-          </TypographyStack>
-        </ListItemLayout.Content>
-        <ListItemLayout.Slot className="shrink-0 pl-3">
-          <Badge variant={variant} size="xs" type="pill">
-            <Badge.Content>{count}</Badge.Content>
-          </Badge>
-        </ListItemLayout.Slot>
-        <ListItemLayout.Slot className="shrink-0 py-0.5 pl-2">
-          <ChevronRight size="sm" className="text-primary" aria-hidden="true" />
-        </ListItemLayout.Slot>
-      </ListItemLayout.Root>
       {separator ? (
-        <div className="mx-4 border-0 border-b border-solid border-separator" aria-hidden="true" />
+        <span className="absolute inset-x-0 bottom-0 border-b border-separator" aria-hidden="true" />
       ) : null}
     </div>
   )
 }
 
-function PerformancePanel({ country }) {
-  const acceptedMetric = { ...METRICS.accepted, ...country.rates.accepted }
-  const cancelledMetric = { ...METRICS.cancelled, ...country.rates.cancelled }
+function PerformancePanel({ stats, variant }) {
+  const accepted = { ...METRICS.accepted, value: formatMetric('acceptance', stats.acceptance) }
+  const cancelled = {
+    label: variant === 'page' ? METRICS.driverScore.label : METRICS.cancelled.label,
+    value: formatMetric('cancellation', stats.cancellation),
+  }
 
   return (
-    <div className="flex w-full flex-col items-center pb-8">
-      <div className="flex w-full flex-col gap-2">
-        <div className="flex w-full flex-col px-6">
-          <div className="h-5 w-full" aria-hidden="true" />
-          <h2 className="bolt-font-heading-s-accent text-primary">Metrics</h2>
-          <div className="h-2 w-full" aria-hidden="true" />
-        </div>
-
-        <div className="w-full px-6">
-          <Alert.Root severity="warning" className="rounded-[12px]">
-            <Alert.Icon />
-            <Alert.Content>
-              <Alert.Description>Improve your rating to avoid suspension</Alert.Description>
-            </Alert.Content>
-          </Alert.Root>
-        </div>
-
-        <div className="flex w-full flex-col gap-2 px-6">
-          <StarRatingCard />
-          <div className="flex w-full gap-2">
-            <CompactMetricCard metric={acceptedMetric} />
-            <CompactMetricCard metric={cancelledMetric} />
-          </div>
+    <div className="flex w-full flex-col pb-6">
+      <div className="flex w-full flex-col gap-2 px-6 py-7">
+        <MetricCard label={METRICS.rating.label} value={formatMetric('rating', stats.rating)} icon={iconStar} />
+        <div className="flex w-full gap-2">
+          <MetricCard label={accepted.label} value={accepted.value} stackLabel className="min-w-0 flex-1" />
+          <MetricCard
+            label={cancelled.label}
+            value={cancelled.value}
+            stackLabel={variant !== 'page'}
+            className="min-w-0 flex-1"
+          />
         </div>
       </div>
 
-      <div className="flex w-full flex-col gap-2">
-        <div className="flex h-[58px] w-full flex-col px-6">
-          <div className="h-5 w-full" aria-hidden="true" />
-          <div className="flex w-full items-start gap-2">
-            <h3 className="min-w-0 flex-1 bolt-font-heading-s-accent text-primary">At Risk Actions</h3>
-            <GhostButton
-              size="md"
-              className="shrink-0 bolt-font-body-m-compact-accent text-action-primary"
-            >
-              View all
-            </GhostButton>
-          </div>
-          <div className="h-2 w-full" aria-hidden="true" />
-        </div>
+      <CardDivider />
 
-        <div className="mx-6 flex flex-col rounded-[12px] bg-neutral-secondary">
-          {AT_RISK_ACTIONS.map((action, index) => (
-            <AtRiskRow
-              key={action.id}
-              label={action.label}
-              count={action.count}
-              variant={action.variant}
-              separator={index < AT_RISK_ACTIONS.length - 1}
+      <SectionHeader
+        size="s"
+        title="Compliments"
+        action="See all"
+        actionClassName="text-action-primary"
+      />
+      <div className="px-6">
+        <div className="rounded-[16px] border border-separator bg-layer-floor-1 p-3">
+          {COMPLIMENTS.map((compliment, index) => (
+            <ComplimentRow
+              key={compliment.id}
+              text={compliment.text}
+              separator={index < COMPLIMENTS.length - 1}
             />
           ))}
         </div>
@@ -235,81 +106,204 @@ function PerformancePanel({ country }) {
   )
 }
 
+/** Push stack for the rewards flow; pages stay mounted while their exit slide runs. */
+function usePageStack() {
+  const [pages, setPages] = useState([])
+  const pagesRef = useRef(pages)
+  const nextId = useRef(0)
+  const timers = useRef([])
+
+  useLayoutEffect(() => {
+    pagesRef.current = pages
+  }, [pages])
+
+  useEffect(() => {
+    const pending = timers.current
+    return () => pending.forEach(clearTimeout)
+  }, [])
+
+  const dismiss = useCallback((ids) => {
+    if (ids.length === 0) return
+    setPages((current) => current.map((page) => (ids.includes(page.id) ? { ...page, leaving: true } : page)))
+    timers.current.push(
+      setTimeout(() => setPages((current) => current.filter((page) => !ids.includes(page.id))), PUSHED_PAGE_EXIT_MS),
+    )
+  }, [])
+
+  const push = useCallback((page) => {
+    nextId.current += 1
+    const id = nextId.current
+    setPages((current) => [...current, { ...page, id, leaving: false }])
+  }, [])
+
+  const pop = useCallback(() => {
+    const top = pagesRef.current.findLast((page) => !page.leaving)
+    dismiss(top ? [top.id] : [])
+  }, [dismiss])
+
+  /** Closes every page above the topmost page of `type`, or the whole stack when there is none. */
+  const popTo = useCallback(
+    (type) => {
+      const open = pagesRef.current.filter((page) => !page.leaving)
+      const anchor = open.findLastIndex((page) => page.type === type)
+      dismiss(open.slice(anchor + 1).map((page) => page.id))
+    },
+    [dismiss],
+  )
+
+  return { pages, push, pop, popTo }
+}
+
+function RewardsPill({ tier, onClick }) {
+  return (
+    <button
+      type="button"
+      className="flex min-h-9 items-center justify-center gap-1 rounded-full bg-neutral-secondary px-3 py-2"
+      onClick={onClick}
+    >
+      <span className="flex w-4 justify-end" aria-hidden="true">
+        <TierDiamond size={20} style={{ color: TIER_COLORS[tier].text }} />
+      </span>
+      <span className="whitespace-nowrap bolt-font-body-s-accent text-primary">{tierName(tier)} rewards</span>
+    </button>
+  )
+}
+
 export default function SidebarScreen({ goBack }) {
   const country = useCountry()
+  const { tier: driverTier, stats, variant } = useDriverTier()
+  const tierColors = TIER_COLORS[driverTier]
+  const isRewardsPage = variant === 'page'
   const [tab, setTab] = useState('performance')
+  const { pages, push, pop, popTo } = usePageStack()
+
+  const openRequirements = (tier) => push({ type: 'requirements', tier })
+  const openBenefits = (tier) => push({ type: 'benefits', tier })
+
+  function renderPage(page) {
+    switch (page.type) {
+      case 'rewards':
+        return <RewardsPage onClose={pop} onOpenRequirements={openRequirements} onOpenBenefits={openBenefits} />
+      case 'requirements':
+        return <TierRequirementsPage initialTier={page.tier} onBack={pop} />
+      case 'benefits':
+        return (
+          <TierBenefitsPage
+            initialTier={page.tier}
+            onBack={pop}
+            onOpenBenefit={(benefitId) => push({ type: 'benefit', benefitId })}
+          />
+        )
+      case 'benefit':
+        return <BenefitDetailPage benefitId={page.benefitId} onBack={pop} onOpenRewards={() => popTo('rewards')} />
+      default:
+        return null
+    }
+  }
 
   function handleSwitchProfile() {
     // Prototype hook — wire to profile picker when available
   }
 
-  return (
-    <div className="screen flex flex-col overflow-hidden bg-layer-floor-1">
-      <div className="relative h-[213px] w-full shrink-0">
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
-          <button type="button" className="fab" aria-label="Close profile" onClick={goBack}>
-            <Clear size="lg" style={{ color: 'var(--content-primary)' }} />
-          </button>
-          <button type="button" className="fab" aria-label="Profile settings">
-            <Settings size="lg" style={{ color: 'var(--content-primary)' }} />
-          </button>
+  const identity = (
+    <>
+      <div className="relative size-[88px] shrink-0">
+        <div className="size-full overflow-hidden rounded-full border border-neutral-secondary">
+          <img src={country.avatar} alt="" className="size-full object-cover" draggable={false} />
         </div>
-
-        <div className="absolute left-1/2 top-4 size-[68px] -translate-x-1/2 overflow-hidden rounded-full">
-          <img
-            src={country.avatar}
-            alt=""
-            className="size-full object-cover"
-            draggable={false}
-          />
-        </div>
-
-        <h1 className="absolute left-1/2 top-24 -translate-x-1/2 whitespace-nowrap bolt-font-heading-xs-accent text-primary">
-          {PROFILE.name}
-        </h1>
-
-        <div className="absolute left-1/2 top-[129px] flex -translate-x-1/2 items-center gap-2">
-          <div className="flex items-center gap-0.5">
-            <TierRewardsIcon tier="silver" />
-            <span className="bolt-font-body-s whitespace-nowrap text-secondary">{PROFILE.tier}</span>
+        {isRewardsPage ? null : (
+          <div className="absolute left-1/2 top-[74px] flex min-h-6 -translate-x-1/2 items-center gap-1 rounded-full bg-layer-floor-1 px-1.5 py-1 drop-shadow-[0px_2px_2px_rgba(0,0,0,0.25)]">
+            <TierDiamond style={{ color: tierColors.text }} />
+            <span className="whitespace-nowrap bolt-font-body-xs-compact-accent" style={{ color: tierColors.text }}>
+              {tierName(driverTier)}
+            </span>
           </div>
-          <span className="bolt-font-body-s text-secondary" aria-hidden="true">
-            ·
-          </span>
-          <button
-            type="button"
-            onClick={handleSwitchProfile}
-            className="flex items-center gap-0.5"
-            aria-label="Switch profile"
-          >
-            <Business size="sm" className="shrink-0 text-secondary" aria-hidden="true" />
-            <span className="bolt-font-body-s whitespace-nowrap text-secondary">{PROFILE.fleet}</span>
-            <ChevronRight size="sm" className="shrink-0 text-secondary" aria-hidden="true" />
-          </button>
-        </div>
-
-        <Tabs.Root value={tab} onValueChange={setTab} className="absolute inset-x-0 top-[165px] px-6">
-          <Tabs.List className="w-full">
-            <Tabs.Tab value="performance" className="flex-1">
-              Performance
-            </Tabs.Tab>
-            <Tabs.Tab value="rewards" className="flex-1">
-              Rewards
-            </Tabs.Tab>
-            <Tabs.Indicator />
-          </Tabs.List>
-        </Tabs.Root>
+        )}
       </div>
 
-      <SlidingTabPanels
-        activeTab={tab}
-        className="min-h-0 flex-1"
-        panelClassName="scroll-content h-full"
-        tabs={[
-          { id: 'performance', content: <PerformancePanel country={country} /> },
-          { id: 'rewards', content: <RewardsPanel /> },
-        ]}
-      />
+      <div className="flex flex-col items-center gap-1">
+        <h1 className="whitespace-nowrap bolt-font-heading-s-accent text-primary">{PROFILE.name}</h1>
+        <GhostButton onClick={handleSwitchProfile} className="flex items-center" aria-label="Switch profile">
+          <span className="whitespace-nowrap bolt-font-body-m-compact-accent text-secondary">{PROFILE.fleet}</span>
+          <span className="pl-0.5">
+            <img alt="" src={iconChevronForward} className="size-5" />
+          </span>
+        </GhostButton>
+      </div>
+    </>
+  )
+
+  return (
+    <div className="screen flex flex-col overflow-hidden bg-layer-floor-1">
+      <div className="scroll-content relative min-h-0 flex-1 overflow-x-hidden">
+        <HeaderGradient color={tierColors.bg} tops={isRewardsPage ? [-415, -294] : undefined} />
+
+        <div className="relative h-[100px] w-full shrink-0">
+          <div className="flex h-14 items-center px-3 pt-2" style={{ marginTop: 44 }}>
+            <button
+              type="button"
+              className="flex size-12 items-center justify-center"
+              aria-label="Close profile"
+              onClick={goBack}
+            >
+              <img alt="" src={iconCross} className="size-6" />
+            </button>
+          </div>
+          <button
+            type="button"
+            className="absolute right-6 top-[58px] flex size-9 items-center justify-center rounded-full bg-neutral-secondary"
+            aria-label="Profile settings"
+          >
+            <img alt="" src={iconSettings} className="size-5" />
+          </button>
+        </div>
+
+        {isRewardsPage ? (
+          <div className="relative">
+            <div className="flex w-full flex-col items-center gap-4 py-2">
+              {identity}
+              <RewardsPill tier={driverTier} onClick={() => push({ type: 'rewards' })} />
+            </div>
+            <PerformancePanel stats={stats} variant={variant} />
+          </div>
+        ) : (
+          <>
+            <div className="relative flex w-full shrink-0 flex-col items-center gap-4 pt-2">
+              {identity}
+              <Tabs.Root value={tab} onValueChange={setTab} className="w-full px-6">
+                <Tabs.List className="w-full">
+                  <Tabs.Tab value="performance" className="flex-1">
+                    Performance
+                  </Tabs.Tab>
+                  <Tabs.Tab value="rewards" className="flex-1">
+                    Rewards
+                  </Tabs.Tab>
+                  <Tabs.Indicator />
+                </Tabs.List>
+              </Tabs.Root>
+            </div>
+
+            <SlidingTabPanels
+              activeTab={tab}
+              className="relative"
+              fitActive
+              tabs={[
+                { id: 'performance', content: <PerformancePanel stats={stats} variant={variant} /> },
+                {
+                  id: 'rewards',
+                  content: <RewardsPanel onOpenRequirements={openRequirements} onOpenBenefits={openBenefits} />,
+                },
+              ]}
+            />
+          </>
+        )}
+      </div>
+
+      {pages.map((page) => (
+        <PushedPage key={page.id} leaving={page.leaving}>
+          {renderPage(page)}
+        </PushedPage>
+      ))}
     </div>
   )
 }

@@ -62,7 +62,11 @@ function TabsRoot({ value, onValueChange, children, className = '' }) {
 
 function TabsList({ children, className = '' }) {
   return (
-    <div className={`relative flex border-b border-separator ${className}`} role="tablist">
+    <div className={`relative flex ${className}`} role="tablist">
+      <span
+        className="pointer-events-none absolute inset-x-0 bottom-0 border-b border-neutral-secondary"
+        aria-hidden="true"
+      />
       {children}
     </div>
   )
@@ -76,12 +80,17 @@ function TabsTab({ value, children, className = '' }) {
       type="button"
       role="tab"
       aria-selected={selected}
-      className={`bolt-font-body-m-compact-accent border-b-2 py-3 transition-colors ${
-        selected ? 'border-action-primary text-primary' : 'border-transparent text-secondary'
+      className={`relative flex min-h-12 items-center justify-center p-2 transition-colors ${
+        selected
+          ? 'bolt-font-body-m-compact-accent text-primary'
+          : 'bolt-font-body-m-compact-regular text-secondary'
       } ${className}`}
       onClick={() => ctx?.onValueChange?.(value)}
     >
       {children}
+      {selected ? (
+        <span className="absolute inset-x-0 bottom-0 h-[3px] bg-neutral-primary" aria-hidden="true" />
+      ) : null}
     </button>
   )
 }

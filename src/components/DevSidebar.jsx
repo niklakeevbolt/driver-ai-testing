@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { DeviceFrameTopBar } from '@shell'
 import { useDevTools } from '../context/DevToolsContext'
+import { REWARDS_VARIANTS, useDriverTier } from '../context/DriverTierContext.jsx'
+import { TIER_LADDER_ORDER } from '../data/tierFlow.js'
 
 const FONT = 'var(--font-sans)'
 
@@ -179,6 +181,35 @@ function HubScenarios({ scenario, onScenarioChange }) {
   )
 }
 
+function RewardsVariantScenarios() {
+  const { variant, setVariant } = useDriverTier()
+  return (
+    <CollapsibleSection label="Rewards design" description="Which Bolt Rewards layout the profile uses.">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {REWARDS_VARIANTS.map(({ id, label }) => (
+          <ScenarioRow key={id} label={label} active={variant === id} onClick={() => setVariant(id)} />
+        ))}
+      </div>
+    </CollapsibleSection>
+  )
+}
+
+function DriverTierScenarios() {
+  const { tier, setTier } = useDriverTier()
+  return (
+    <CollapsibleSection
+      label="Driver level"
+      description="Bolt Rewards level the driver holds: sets points, metrics and unlocked benefits."
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {TIER_LADDER_ORDER.map(({ tier: id, name }) => (
+          <ScenarioRow key={id} label={name} active={tier === id} onClick={() => setTier(id)} />
+        ))}
+      </div>
+    </CollapsibleSection>
+  )
+}
+
 export function InspectToggle() {
   const { inspectMode, setInspectMode } = useDevTools()
   return (
@@ -275,6 +306,18 @@ export default function DevSidebar({
 
         <div style={{ padding: '24px 0' }}>
           <HubScenarios scenario={scenario} onScenarioChange={onScenarioChange} />
+        </div>
+
+        <div style={{ height: 1, background: 'var(--color-border-separator)', margin: '0 -24px' }} />
+
+        <div style={{ padding: '24px 0' }}>
+          <RewardsVariantScenarios />
+        </div>
+
+        <div style={{ height: 1, background: 'var(--color-border-separator)', margin: '0 -24px' }} />
+
+        <div style={{ padding: '24px 0' }}>
+          <DriverTierScenarios />
         </div>
       </div>
     </div>

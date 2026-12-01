@@ -1,44 +1,25 @@
 export const PROFILE = {
-  name: 'Driver Name',
+  name: 'Jerry Finerider',
   tier: 'Silver',
-  fleet: 'Bolt Flex',
+  fleet: 'Bolt Standard',
 }
 
 export const METRICS = {
-  rating: {
-    label: 'Star rating',
-    value: '4.57',
-    badge: { label: 'At risk', variant: 'warning-secondary', icon: 'alert' },
-  },
-  accepted: {
-    label: 'Accepted',
-    value: '92%',
-    badge: { label: 'Good', variant: 'action-secondary', icon: 'check' },
-  },
-  cancelled: {
-    label: 'Cancelled',
-    value: '2%',
-    badge: { label: 'Great', variant: 'action-secondary', icon: 'double-check' },
-  },
+  rating: { label: 'Star rating', value: '4.57' },
+  accepted: { label: 'Acceptance rate', value: '92%' },
+  cancelled: { label: 'Cancellation rate', value: '2%' },
+  /** Rewards variant 2 relabels the third card; the design keeps the cancellation value under it. */
+  driverScore: { label: 'Driver Score' },
 }
 
-export const AT_RISK_ACTIONS = [
+export const COMPLIMENTS = [
   {
-    id: 'no-movement',
-    label: 'Cancelled due to no movement',
-    count: '1 of 3',
-    variant: 'warning-secondary',
+    id: 'home-safe',
+    text: 'Really appreciate this guy, he did the most to get me home safe. Thank you for your kind service.',
   },
+  { id: 'clean-ride', text: 'Clean and premium ride' },
   {
-    id: 'offline-pay',
-    label: 'Asked rider to pay offline',
-    count: '1 of 3',
-    variant: 'warning-secondary',
-  },
-  {
-    id: 'overspeeding',
-    label: 'Overspeeding',
-    count: '1 of 5',
-    variant: 'warning-secondary',
+    id: 'kind-driver',
+    text: 'He was so kind, car was so neat , great driving and he made sure that safety is taken care.',
   },
 ]

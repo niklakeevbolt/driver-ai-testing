@@ -1,247 +1,212 @@
-import { GhostButton } from '@ui'
-import { ChevronRight } from '@icons'
-import { useCountry } from '../../context/CountryContext.jsx'
-import benefitCommission from '../../assets/rewards/benefit-commission.png'
-import benefitMap from '../../assets/rewards/benefit-map.png'
-import partnerAutotah from '../../assets/rewards/partner-autotah.png'
-import partnerCirclek from '../../assets/rewards/partner-circlek.png'
-import partnerEestiGaas from '../../assets/rewards/partner-eesti-gaas.png'
-import partnerShell from '../../assets/rewards/partner-shell.png'
-import progressDot from '../../assets/rewards/progress-dot.svg'
-import {
-  GOLD_BENEFITS,
-  REWARDS_PROGRESS,
-  REWARDS_PROGRESS_FILL_RATIO,
-  REWARDS_TIER_COLORS,
-  SILVER_BENEFITS,
-} from '../../data/rewards.js'
-import { rewardsMonthTitle } from '../../data/dates.js'
-import TierRewardsIcon from './TierRewardsIcon.jsx'
+import offerPercent from '../../assets/rewards/offer-percent.png'
+import offerCalendarClock from '../../assets/rewards/offer-calendar-clock.png'
+import iconDiamond from '../../assets/rewards/icon-diamond.svg'
+import { useDriverTier } from '../../context/DriverTierContext.jsx'
+import { REWARD_OFFERS, TIER_COLORS } from '../../data/rewards.js'
+import { getUnlockSummary, ladderPosition, tierName } from '../../data/tierFlow.js'
+import { BENEFIT_ICONS } from './benefitIcons.js'
+import CardDivider from './CardDivider.jsx'
+import ListRow, { LockedBadge, MetBadge } from './ListRow.jsx'
+import SectionHeader from './SectionHeader.jsx'
+import TierCoin from './TierCoin.jsx'
+import TierTrack from './TierTrack.jsx'
 
-const PARTNER_LOGOS = {
-  shell: partnerShell,
-  circlek: partnerCirclek,
-  autotah: partnerAutotah,
-  'eesti-gaas': partnerEestiGaas,
+/** Figma crops: each illustration overflows the 82px card and is clipped by it. */
+const OFFER_IMAGES = {
+  percent: {
+    src: offerPercent,
+    frame: { width: 76, height: 100 },
+    crop: { width: '138.46%', height: '105.88%', left: '-32.21%', top: '14.71%' },
+  },
+  calendar: {
+    src: offerCalendarClock,
+    frame: { width: 73, height: 104 },
+    crop: { width: '166.01%', height: '86.73%', left: '-20.32%', top: '14.1%' },
+    mirrored: true,
+  },
 }
 
-const BENEFIT_ILLUSTRATIONS = {
-  map: benefitMap,
-  commission: benefitCommission,
+const LADDER_CENTERS = { bronze: 9, silver: 67, gold: 209, platinum: 268, diamond: 317 }
+
+/** Sits the 20px coin on the 25px Heading XS line the way the Figma title does. */
+const TITLE_COIN_CLASS = 'mx-1 inline-block align-[-1px]'
+
+function TierLabel({ tier }) {
+  return <span style={{ color: TIER_COLORS[tier].text }}>{tierName(tier)}</span>
 }
 
-/** Figma progress dot center at 129px on 328px track — tooltip uses the same anchor */
-const PROGRESS_DOT_LEFT_RATIO = 129 / 328
+function OfferCard({ title, message, image, background }) {
+  const { src, frame, crop, mirrored } = OFFER_IMAGES[image]
 
-const MILESTONE_LABEL_POSITIONS = [
-  { left: '21px', transform: 'translateX(-100%)', textAlign: 'right' },
-  { left: '85.5px', transform: 'translateX(-50%)', textAlign: 'center' },
-  { left: '164.5px', transform: 'translateX(-50%)', textAlign: 'center' },
-  { left: '241px', transform: 'translateX(-50%)', textAlign: 'center' },
-  { left: '315.5px', transform: 'translateX(-50%)', textAlign: 'center' },
-]
-
-function RewardsSectionHeader({ title, showViewAll = false }) {
-  return (
-    <div className="flex w-full flex-col px-6">
-      <div className="h-5 w-full" aria-hidden="true" />
-      <div className="flex w-full items-start gap-2">
-        <h3 className="min-w-0 flex-1 bolt-font-heading-xs-accent text-primary">{title}</h3>
-        {showViewAll ? (
-          <GhostButton
-            size="md"
-            className="shrink-0 bolt-font-body-m-compact-accent text-action-primary"
-          >
-            View all
-          </GhostButton>
-        ) : null}
-      </div>
-      <div className="h-2 w-full" aria-hidden="true" />
-    </div>
-  )
-}
-
-function ProgressSection() {
-  const { subtitle, points, milestones } = REWARDS_PROGRESS
-  const title = rewardsMonthTitle()
-
-  return (
-    <div className="w-full px-6">
-      <div className="h-5 w-full" aria-hidden="true" />
-      <h2 className="bolt-font-heading-s-accent text-primary">{title}</h2>
-      <p className="mt-2 bolt-font-body-m text-primary">{subtitle}</p>
-
-      <div className="relative mt-5 h-[74px] w-full max-w-[327px]">
-        <div
-          className="absolute top-0 flex flex-col items-center"
-          style={{ left: `${PROGRESS_DOT_LEFT_RATIO * 100}%`, transform: 'translateX(-50%)' }}
-        >
-          <div className="rounded-[8px] bg-active-neutral-primary px-3 py-1.5">
-            <span className="bolt-font-body-s-accent whitespace-nowrap text-primary-inverted">
-              {points} points
-            </span>
-          </div>
-          <svg
-            className="size-3 rotate-180 text-active-neutral-primary"
-            viewBox="0 0 12 6"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M0 0L6 6L12 0H0Z" />
-          </svg>
-        </div>
-
-        <div className="absolute left-0 top-[42px] h-2 w-full max-w-[328px]">
-          <div
-            className="absolute inset-x-0 top-0.5 h-1 rounded-[10px]"
-            style={{ backgroundColor: REWARDS_TIER_COLORS.progressTrack }}
-          />
-          <div
-            className="absolute left-0 top-0.5 h-1 rounded-[10px] bg-secondary"
-            style={{ width: `${REWARDS_PROGRESS_FILL_RATIO * 100}%` }}
-          />
-          <img
-            alt=""
-            src={progressDot}
-            className="absolute top-0 size-2 -translate-x-1/2"
-            style={{ left: `${PROGRESS_DOT_LEFT_RATIO * 100}%` }}
-          />
-        </div>
-
-        <div className="absolute left-0 top-[38px] flex w-full max-w-[327px] items-center justify-between">
-          {milestones.map((milestone) => (
-            <TierRewardsIcon key={milestone.label} tier={milestone.tier} />
-          ))}
-        </div>
-
-        <div className="absolute left-0 top-14 h-4 w-full max-w-[327px]">
-          {milestones.map((milestone, index) => (
-            <span
-              key={milestone.label}
-              className="absolute top-0 bolt-font-body-xs-regular text-[#2A313C] whitespace-nowrap"
-              style={{
-                left: MILESTONE_LABEL_POSITIONS[index].left,
-                transform: MILESTONE_LABEL_POSITIONS[index].transform,
-                textAlign: MILESTONE_LABEL_POSITIONS[index].textAlign,
-              }}
-            >
-              {milestone.label}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function BenefitCard({ eyebrow, title, backgroundColor, illustrationKey }) {
   return (
     <button
       type="button"
-      className="flex w-[282px] shrink-0 flex-col justify-center rounded-[12px] px-4 text-left"
-      style={{ backgroundColor }}
+      className="flex h-[82px] w-[327px] shrink-0 items-center gap-3 overflow-clip rounded-[12px] py-3.5 pr-6 text-left transition-colors duration-300"
+      style={{ backgroundColor: background }}
     >
-      <div className="h-3 w-full" aria-hidden="true" />
-      <div className="flex min-h-8 items-center">
-        <div className="relative mr-4 size-16 shrink-0">
-          <img
-            alt=""
-            src={BENEFIT_ILLUSTRATIONS[illustrationKey]}
-            className="pointer-events-none absolute inset-0 size-full max-w-none object-contain"
-            draggable={false}
-          />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="bolt-font-body-s text-secondary">{eyebrow}</p>
-          <p className="py-0.5 bolt-font-body-m-compact-accent text-primary">{title}</p>
-        </div>
-        <ChevronRight size="sm" className="ml-2 size-5 shrink-0 text-primary" aria-hidden="true" />
+      <div
+        className={`relative shrink-0 overflow-hidden ${mirrored ? '-scale-x-100' : ''}`}
+        style={frame}
+        aria-hidden="true"
+      >
+        <img alt="" src={src} draggable={false} className="absolute max-w-none" style={crop} />
       </div>
-      <div className="h-3 w-full" aria-hidden="true" />
+      <div className="flex min-w-0 flex-1 flex-col text-primary">
+        <span className="bolt-font-body-s-accent">{title}</span>
+        <span className="bolt-font-body-s-regular">{message}</span>
+      </div>
     </button>
   )
 }
 
-function BenefitCarousel({ benefits, backgroundColor }) {
+/** Variant 1 draws an 8px track filled in the target tier colour; variant 2 a 4px grey one, centred on the same line. */
+const TRACK_STYLES = {
+  tabs: { height: 8, className: 'mt-4', wrapperClassName: 'pb-4', track: 'bg-active-neutral-secondary' },
+  page: {
+    height: 4,
+    className: 'mt-[18px]',
+    wrapperClassName: 'pb-[18px]',
+    track: 'bg-neutral-secondary-hard',
+    fill: 'var(--color-content-tertiary)',
+  },
+}
+
+/** The tier being worked toward is the 24px "next tier" marker. */
+function PointsProgress({ points, goal, target, variant }) {
+  const trackStyle = TRACK_STYLES[variant]
+  const coins = Object.entries(LADDER_CENTERS).map(([tier, center]) => ({
+    tier,
+    center,
+    size: tier === target ? 24 : 20,
+  }))
+
   return (
-    <div className="flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {benefits.map((benefit) => (
-        <BenefitCard
-          key={benefit.id}
-          eyebrow={benefit.eyebrow}
-          title={benefit.title}
-          backgroundColor={backgroundColor}
-          illustrationKey={benefit.illustration}
-        />
-      ))}
+    <div className={`px-6 pt-4 ${trackStyle.wrapperClassName}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="bolt-font-body-m-regular text-primary">Bolt Points</span>
+        <span className="flex whitespace-pre">
+          <span className="bolt-font-body-m-accent text-primary">{points}</span>
+          <span className="bolt-font-body-m-regular text-secondary"> / {goal}</span>
+        </span>
+      </div>
+      <TierTrack
+        className={trackStyle.className}
+        coins={coins}
+        fill={ladderPosition(points, LADDER_CENTERS)}
+        height={trackStyle.height}
+        trackClassName={trackStyle.track}
+        fillColor={trackStyle.fill ?? TIER_COLORS[target].text}
+        coinShadow
+      />
     </div>
   )
 }
 
-function DiscountCard({ name, discount, logo }) {
-  return (
-    <div className="flex shrink-0 flex-col items-center gap-1 rounded-[12px] bg-neutral-secondary px-4 py-2">
-      {logo ? (
-        <img
-          alt=""
-          src={logo}
-          className="size-16 shrink-0 object-contain"
-          draggable={false}
-        />
-      ) : (
-        <div className="size-16 shrink-0" aria-hidden="true" />
-      )}
-      <div className="flex flex-col items-center text-center">
-        <span className="bolt-font-body-s text-secondary">{name}</span>
-        <span className="bolt-font-heading-s-accent text-primary">{discount}</span>
-      </div>
-    </div>
-  )
-}
-
-export default function RewardsPanel() {
-  const country = useCountry()
+/**
+ * `onOpenRequirements(tier)` / `onOpenBenefits(tier)` open the pushed pages on that tier.
+ * `variant`: `'tabs'` inside the profile's Rewards tab, `'page'` on the separate Rewards page.
+ */
+export default function RewardsPanel({ onOpenRequirements, onOpenBenefits, variant = 'tabs' }) {
+  const { tier: driverTier } = useDriverTier()
+  const summary = getUnlockSummary(driverTier)
+  const { target, focus, rewards } = summary
 
   return (
-    <div className="flex w-full flex-col pb-8">
-      <ProgressSection />
-
-      <div className="px-6 pt-[30px]">
-        <p className="bolt-font-heading-s-accent text-primary">
-          Enjoy your{' '}
-          <TierRewardsIcon tier="silver" size={24} className="mx-0.5 inline-block align-[-4px]" />
-          <span style={{ color: REWARDS_TIER_COLORS.silverText }}>silver</span>
-          <br />
-          rewards
-        </p>
-      </div>
-
-      <RewardsSectionHeader title="Top benefits" showViewAll />
-      <BenefitCarousel benefits={SILVER_BENEFITS} backgroundColor={REWARDS_TIER_COLORS.silverCard} />
-
-      <RewardsSectionHeader title="Top discounts" showViewAll />
-      <div className="flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {country.rewardsPartners.map((discount) => (
-          <DiscountCard
-            key={discount.id}
-            name={discount.name}
-            discount={discount.discount}
-            logo={PARTNER_LOGOS[discount.id]}
+    <div className="flex w-full flex-col pb-[31px]">
+      <SectionHeader
+        title={
+          <>
+            {variant === 'page' ? 'Top' : 'Your'}
+            <TierCoin tier={driverTier} className={TITLE_COIN_CLASS} />
+            <TierLabel tier={driverTier} /> rewards
+          </>
+        }
+        action="View all"
+        onAction={() => onOpenBenefits(driverTier)}
+      />
+      <div className="flex gap-3 overflow-x-auto px-6 pt-3 pb-[26px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {REWARD_OFFERS.map((reward) => (
+          <OfferCard
+            key={reward.id}
+            title={reward.title}
+            message={reward.message}
+            image={reward.image}
+            background={TIER_COLORS[driverTier].bg}
           />
         ))}
       </div>
 
-      <div className="px-6 pt-6 pb-4">
-        <p className="bolt-font-heading-s-accent text-primary">
-          Unlock{' '}
-          <TierRewardsIcon tier="gold" size={24} className="mx-0.5 inline-block align-[-4px]" />
-          <span style={{ color: REWARDS_TIER_COLORS.goldText }}>golden</span>
-          <br />
-          rewards
-        </p>
+      <CardDivider />
+
+      <section className="mt-2">
+        <SectionHeader
+          title={
+            <>
+              {summary.isTop ? 'Keep' : 'Unlock'}
+              <TierCoin tier={target} className={TITLE_COIN_CLASS} />
+              <TierLabel tier={target} />
+            </>
+          }
+          subtitle={summary.subtitle}
+          action="View all"
+          onAction={() => onOpenRequirements(target)}
+        />
+        <div className="relative px-6 py-3">
+          <div className="flex min-h-8 items-center">
+            <span className="min-w-0 flex-1 py-0.5 bolt-font-body-m-compact-regular text-primary">{focus.label}</span>
+            {focus.met ? (
+              <span className="shrink-0 pl-3">
+                <MetBadge value={focus.current} />
+              </span>
+            ) : (
+              <span className="shrink-0 whitespace-nowrap py-0.5 pl-3 text-primary">
+                <span className="bolt-font-body-m-compact-accent">{focus.current}</span>
+                <span className="bolt-font-body-m-compact-regular"> → {focus.target}</span>
+              </span>
+            )}
+          </div>
+          <span className="absolute inset-x-6 bottom-0 border-b border-separator" aria-hidden="true" />
+        </div>
+        <PointsProgress points={summary.points} goal={summary.pointsTarget} target={target} variant={variant} />
+      </section>
+
+      <div className="mt-2">
+        <CardDivider />
       </div>
 
-      <BenefitCarousel benefits={GOLD_BENEFITS} backgroundColor={REWARDS_TIER_COLORS.goldCard} />
+      <section className="mt-2">
+        <SectionHeader
+          title={
+            <>
+              <TierCoin tier={target} className={`${TITLE_COIN_CLASS} ml-0`} />
+              <TierLabel tier={target} /> rewards
+            </>
+          }
+          subtitle={rewards.subtitle}
+          action="View all"
+          onAction={() => onOpenBenefits(target)}
+        />
+        {rewards.items.map((reward, index) => (
+          <ListRow
+            key={reward.id}
+            icon={BENEFIT_ICONS[reward.id]}
+            title={reward.title}
+            end={reward.locked ? <LockedBadge tier={reward.unlocksAt} /> : null}
+            separator={index < rewards.items.length - 1}
+          />
+        ))}
+      </section>
+
+      <button
+        type="button"
+        className="mx-auto mt-6 flex min-h-12 min-w-24 items-center justify-center gap-2 rounded-full bg-neutral-secondary px-5 py-2"
+        onClick={() => onOpenBenefits(target)}
+      >
+        <span className="flex w-5 justify-end" aria-hidden="true">
+          <img alt="" src={iconDiamond} className="size-6 max-w-none shrink-0" />
+        </span>
+        <span className="bolt-font-body-m-compact-accent text-primary">View all benefits</span>
+      </button>
     </div>
   )
 }

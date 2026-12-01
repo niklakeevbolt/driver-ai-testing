@@ -8,11 +8,8 @@ import imgRouteDot from '../assets/earnings/route-dot.svg'
 import imgRouteStart from '../assets/earnings/route-marker-start.svg'
 import imgRouteLine from '../assets/earnings/route-line.svg'
 import imgRouteEnd from '../assets/earnings/route-marker-end.svg'
-import {
-  REWARDS_NEXT_TIER,
-  REWARDS_PROGRESS,
-  REWARDS_PROGRESS_FILL_RATIO,
-} from '../data/rewards.js'
+import { useDriverTier } from '../context/DriverTierContext.jsx'
+import { nextTier, tierName, tierPointsTarget } from '../data/tierFlow.js'
 import { yesterdayStamp } from '../data/dates.js'
 
 const FF = { fontFamily: 'var(--font-sans)', fontFeatureSettings: 'var(--ffs)' }
@@ -77,6 +74,10 @@ function XIcon() {
 // subCard: null | 'lastRide' | 'boltRewards'
 export default function EarningsIsland({ onOpenChange }) {
   const country = useCountry()
+  const { tier: driverTier, stats: driverStats } = useDriverTier()
+  const rewardsNextTier = nextTier(driverTier)
+  const rewardsGoal = tierPointsTarget(rewardsNextTier ?? driverTier)
+  const rewardsFillRatio = Math.min(driverStats.points / rewardsGoal, 1)
   const [phase, setPhase]         = useState('closed')
   const [showCards, setShowCards] = useState(false)
   const [subCard, setSubCard]     = useState(null)
@@ -398,7 +399,7 @@ export default function EarningsIsland({ onOpenChange }) {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <img src={imgDiamond} alt="" style={{ width: 20, height: 20, display: 'block' }} />
-            <span style={{ ...FF, fontSize: 24, fontWeight: 600, color: '#2a313c', letterSpacing: '-0.48px', lineHeight: '30px' }}>{REWARDS_PROGRESS.points}</span>
+            <span style={{ ...FF, fontSize: 24, fontWeight: 600, color: '#2a313c', letterSpacing: '-0.48px', lineHeight: '30px' }}>{driverStats.points}</span>
           </div>
           <p style={{ ...FF, fontSize: 16, fontWeight: 400, color: '#191f1c', letterSpacing: '-0.176px', lineHeight: '24px' }}>
             Bolt Rewards
@@ -411,7 +412,7 @@ export default function EarningsIsland({ onOpenChange }) {
           top: 78, background: PROGRESS_TRACK,
         }}>
           <div style={{
-            width: `${REWARDS_PROGRESS_FILL_RATIO * 100}%`, height: '100%',
+            width: `${rewardsFillRatio * 100}%`, height: '100%',
             background: PROGRESS_FILL, borderRadius: '0 4px 4px 0',
           }} />
         </div>
@@ -429,8 +430,8 @@ export default function EarningsIsland({ onOpenChange }) {
             ...FF, fontSize: 16, fontWeight: 400, color: 'rgba(0,10,7,0.63)',
             letterSpacing: '-0.176px', lineHeight: '24px',
           }}>
-            {REWARDS_NEXT_TIER
-              ? `Earn ${REWARDS_NEXT_TIER.pointsAway} more points to achieve ${REWARDS_NEXT_TIER.name}`
+            {rewardsNextTier
+              ? `Earn ${rewardsGoal - driverStats.points} more points to achieve ${tierName(rewardsNextTier)}`
               : 'You have reached the top tier'}
           </p>
 
