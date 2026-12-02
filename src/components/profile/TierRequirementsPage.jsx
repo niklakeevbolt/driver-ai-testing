@@ -5,7 +5,7 @@ import ListRow, { MetBadge, ValueChange } from './ListRow.jsx'
 import { PageNavigationBar, PageTitle } from './PageNavigation.jsx'
 import SectionHeader from './SectionHeader.jsx'
 import TierSelector, { TierSwitch, useTierView } from './TierSelector.jsx'
-import { PointsLadder } from './TierTrack.jsx'
+import PointsLadder from './PointsLadder.jsx'
 
 function RequirementEnd({ row }) {
   if (row.note) return <span className="py-0.5 bolt-font-body-m-compact-regular text-secondary">{row.note}</span>

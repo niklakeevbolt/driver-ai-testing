@@ -1,34 +1,15 @@
 import iconDiamond from '../../assets/rewards/icon-diamond.svg'
-import airport from '../../assets/rewards/illustrations/airport.png'
-import areaMap from '../../assets/rewards/illustrations/area-map.png'
-import chat from '../../assets/rewards/illustrations/chat-question.png'
-import gasStation from '../../assets/rewards/illustrations/gas-station.png'
-import mapPin from '../../assets/rewards/illustrations/map-pin.png'
-import moneyStack from '../../assets/rewards/illustrations/money-stack.png'
-import shield from '../../assets/rewards/illustrations/shield.png'
-import walletCoins from '../../assets/rewards/illustrations/wallet-coins.png'
 import { useDriverTier } from '../../context/DriverTierContext.jsx'
 import { TIER_COLORS } from '../../data/rewards.js'
 import { getTierHighlights, getUnlockSummary, tierName } from '../../data/tierFlow.js'
 import { BENEFIT_ICONS } from './benefitIcons.js'
+import { BENEFIT_ILLUSTRATIONS } from './benefitIllustrations.js'
 import CardDivider from './CardDivider.jsx'
 import ListRow, { LockedBadge, MetBadge } from './ListRow.jsx'
+import PointsLadder from './PointsLadder.jsx'
 import SectionHeader from './SectionHeader.jsx'
 import TierCoin from './TierCoin.jsx'
 import TierDiamond from './TierDiamond.jsx'
-import { PointsLadder } from './TierTrack.jsx'
-
-/** Clay • Illustrations, Common objects (200×148 frames). */
-const ILLUSTRATIONS = {
-  airport,
-  areaMap,
-  chat,
-  gasStation,
-  mapPin,
-  moneyStack,
-  shield,
-  walletCoins,
-}
 
 /** Sits the 20px coin on the 25px Heading XS line the way the Figma title does. */
 const TITLE_COIN_CLASS = 'mx-1 inline-block align-[-1px]'
@@ -64,7 +45,7 @@ function HighlightCard({ tier, value, title, message, image, onClick }) {
       </span>
       <img
         alt=""
-        src={ILLUSTRATIONS[image]}
+        src={BENEFIT_ILLUSTRATIONS[image]}
         draggable={false}
         className="pointer-events-none absolute top-0 -right-2 h-[89px] w-[120px] max-w-none"
       />
@@ -95,10 +76,17 @@ function PointsProgress({ points, goal }) {
 }
 
 /**
- * `onOpenRequirements(tier)` / `onOpenBenefits(tier)` open the pushed pages on that tier.
+ * `onOpenRequirements(tier)` / `onOpenBenefits(tier)` open the pushed pages on that tier,
+ * `onOpenBenefit(benefitId, tier)` a benefit's page and `onOpenDiscounts(tier)` the partner discounts.
  * `variant`: `'tabs'` inside the profile's Rewards tab, `'page'` on the separate Rewards page.
  */
-export default function RewardsPanel({ onOpenRequirements, onOpenBenefits, variant = 'tabs' }) {
+export default function RewardsPanel({
+  onOpenRequirements,
+  onOpenBenefits,
+  onOpenBenefit,
+  onOpenDiscounts,
+  variant = 'tabs',
+}) {
   const { tier: driverTier } = useDriverTier()
   const summary = getUnlockSummary(driverTier)
   const { target, focus, rewards } = summary
@@ -118,7 +106,14 @@ export default function RewardsPanel({ onOpenRequirements, onOpenBenefits, varia
       />
       <div className="flex gap-3 overflow-x-auto px-6 pt-3 pb-[26px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {getTierHighlights(driverTier).map((reward) => (
-          <HighlightCard key={reward.id} tier={driverTier} {...reward} onClick={() => onOpenBenefits(driverTier)} />
+          <HighlightCard
+            key={reward.id}
+            tier={driverTier}
+            {...reward}
+            onClick={() =>
+              reward.opensDiscounts ? onOpenDiscounts(driverTier) : onOpenBenefit(reward.id, driverTier)
+            }
+          />
         ))}
       </div>
 
@@ -179,6 +174,7 @@ export default function RewardsPanel({ onOpenRequirements, onOpenBenefits, varia
             title={reward.title}
             end={reward.locked ? <LockedBadge tier={reward.unlocksAt} /> : null}
             separator={index < rewards.items.length - 1}
+            onClick={reward.hasDetail ? () => onOpenBenefit(reward.id, reward.unlocksAt) : undefined}
           />
         ))}
       </section>

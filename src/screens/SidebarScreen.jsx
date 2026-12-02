@@ -8,6 +8,7 @@ import iconStar from '../assets/profile/icon-star.svg'
 import iconQuote from '../assets/profile/icon-quote.svg'
 import BenefitDetailPage from '../components/profile/BenefitDetailPage.jsx'
 import CardDivider from '../components/profile/CardDivider.jsx'
+import DiscountsPage from '../components/profile/DiscountsPage.jsx'
 import HeaderGradient from '../components/profile/HeaderGradient.jsx'
 import PushedPage, { PUSHED_PAGE_EXIT_MS } from '../components/profile/PushedPage.jsx'
 import RewardsPage from '../components/profile/RewardsPage.jsx'
@@ -179,11 +180,19 @@ export default function SidebarScreen({ goBack }) {
 
   const openRequirements = (tier) => push({ type: 'requirements', tier })
   const openBenefits = (tier) => push({ type: 'benefits', tier })
+  const openBenefit = (benefitId, tier) => push({ type: 'benefit', benefitId, tier })
+  const openDiscounts = (tier) => push({ type: 'discounts', tier })
+  const panelProps = {
+    onOpenRequirements: openRequirements,
+    onOpenBenefits: openBenefits,
+    onOpenBenefit: openBenefit,
+    onOpenDiscounts: openDiscounts,
+  }
 
   function renderPage(page) {
     switch (page.type) {
       case 'rewards':
-        return <RewardsPage onClose={pop} onOpenRequirements={openRequirements} onOpenBenefits={openBenefits} />
+        return <RewardsPage onClose={pop} {...panelProps} />
       case 'requirements':
         return <TierRequirementsPage initialTier={page.tier} onBack={pop} />
       case 'benefits':
@@ -191,11 +200,21 @@ export default function SidebarScreen({ goBack }) {
           <TierBenefitsPage
             initialTier={page.tier}
             onBack={pop}
-            onOpenBenefit={(benefitId) => push({ type: 'benefit', benefitId })}
+            onOpenBenefit={openBenefit}
+            onOpenDiscounts={openDiscounts}
           />
         )
       case 'benefit':
-        return <BenefitDetailPage benefitId={page.benefitId} onBack={pop} onOpenRewards={() => popTo('rewards')} />
+        return (
+          <BenefitDetailPage
+            benefitId={page.benefitId}
+            tier={page.tier}
+            onBack={pop}
+            onOpenRewards={() => popTo('rewards')}
+          />
+        )
+      case 'discounts':
+        return <DiscountsPage tier={page.tier} onBack={pop} />
       default:
         return null
     }
@@ -291,7 +310,7 @@ export default function SidebarScreen({ goBack }) {
                 { id: 'performance', content: <PerformancePanel stats={stats} variant={variant} /> },
                 {
                   id: 'rewards',
-                  content: <RewardsPanel onOpenRequirements={openRequirements} onOpenBenefits={openBenefits} />,
+                  content: <RewardsPanel {...panelProps} />,
                 },
               ]}
             />

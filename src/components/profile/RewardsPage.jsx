@@ -30,7 +30,7 @@ function HeroCoin({ tier }) {
 }
 
 /** Variant 2 (Figma 112:14567): the Rewards tab content on its own page, under a large tier coin and title. */
-export default function RewardsPage({ onClose, onOpenRequirements, onOpenBenefits }) {
+export default function RewardsPage({ onClose, ...panelProps }) {
   const { tier } = useDriverTier()
   const colors = TIER_COLORS[tier]
 
@@ -46,7 +46,7 @@ export default function RewardsPage({ onClose, onOpenRequirements, onOpenBenefit
           </h1>
         </div>
         <div className="relative">
-          <RewardsPanel variant="page" onOpenRequirements={onOpenRequirements} onOpenBenefits={onOpenBenefits} />
+          <RewardsPanel variant="page" {...panelProps} />
         </div>
       </div>
     </div>

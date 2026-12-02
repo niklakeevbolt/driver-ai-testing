@@ -215,7 +215,7 @@ const BENEFITS = [
   { id: 'short-trip', category: 'priority', from: 'gold', status: 'planned', title: 'Short-trip queue protection', subtitle: 'Keep your airport queue spot after a short trip.' },
   { id: 'area-preference', category: 'priority', from: 'platinum', status: 'planned', title: 'Area preference', subtitle: 'Get more orders in your preferred areas.' },
 
-  { id: 'scheduled', category: 'access', from: 'silver', status: 'planned', title: 'Scheduled rides', subtitle: 'Accept rides booked in advance.', detail: 'scheduled' },
+  { id: 'scheduled', category: 'access', from: 'silver', status: 'planned', title: 'Scheduled rides', subtitle: 'Accept rides booked in advance.' },
   { id: 'net-price', category: 'access', from: 'gold', status: 'live', title: 'Net price and route preview', subtitle: 'See your net earnings and route before you accept.' },
   {
     id: 'scheduled-early',
@@ -224,7 +224,6 @@ const BENEFITS = [
     status: 'planned',
     title: 'Scheduled rides early access',
     subtitle: 'See scheduled rides before other drivers.',
-    detail: 'scheduled-early',
   },
   { id: 'cash-toggle', category: 'access', from: 'gold', status: 'planned', title: 'Cash payment toggle', subtitle: 'Switch cash rides on or off.' },
   { id: 'high-value', category: 'access', from: 'gold', status: 'planned', title: 'High-value categories', subtitle: 'Access ride categories that pay more.' },
@@ -245,25 +244,35 @@ const BENEFITS = [
 ]
 
 /** Partner card offsets are Figma px inside the 312×118 card; the two cards differ. */
-const DISCOUNTS = {
-  title: 'Discounts',
-  subtitle: '3 in total',
-  partners: [
-    {
-      id: 'circle-k',
-      name: 'Circle K',
-      description: 'Discounts for goods, cleaning\nservice and fuel',
-      logo: 'circleK',
-      layout: { contentTop: 16, badge: { left: 34, top: 71, width: 43 } },
-    },
-    {
-      id: 'shell',
-      name: 'Shell',
-      description: 'Fuel discounts, goods and cleaning',
-      logo: 'shell',
-      layout: { contentTop: 23, badge: { left: 32, top: 74, width: 47 } },
-    },
-  ],
+const PARTNERS = [
+  {
+    id: 'circle-k',
+    name: 'Circle K',
+    description: 'Discounts for goods, cleaning\nservice and fuel',
+    logo: 'circleK',
+    layout: { contentTop: 16, badge: { left: 34, top: 71, width: 43 } },
+  },
+  {
+    id: 'shell',
+    name: 'Shell',
+    description: 'Fuel discounts, goods and cleaning',
+    logo: 'shell',
+    layout: { contentTop: 23, badge: { left: 32, top: 74, width: 47 } },
+  },
+]
+
+/** Partner discounts at `tier`'s rates; Bronze has none. */
+export function getDiscounts(tier, driverTier) {
+  const rates = PARTNER_DISCOUNTS[tier]
+  if (!rates) return null
+  return {
+    title: 'Discounts',
+    subtitle: `${PARTNERS.length} in total`,
+    pageSubtitle: isTierReached(tier, driverTier)
+      ? `Your ${tierName(tier)} partner rates`
+      : `Unlock these rates when you reach ${tierName(tier)}`,
+    partners: PARTNERS.map((partner) => ({ ...partner, discount: `${rates[partner.id]}%` })),
+  }
 }
 
 const availableAt = (benefit, tier) =>
@@ -278,7 +287,7 @@ function resolveVersion(benefit, tier, driverTier) {
     id: benefit.id,
     title: benefit.title,
     subtitle: version?.subtitle ?? benefit.subtitle,
-    detail: benefit.detail,
+    hasDetail: hasBenefitDetail(benefit.id),
     unlocksAt,
     locked: !isTierReached(unlocksAt, driverTier),
   }
@@ -307,15 +316,7 @@ export function getTierBenefits(tier, driverTier) {
   return {
     title: `${tierName(tier)} benefits`,
     subtitle: benefitsSubtitle(tier, driverTier),
-    discounts: hasDiscounts
-      ? {
-          ...DISCOUNTS,
-          partners: DISCOUNTS.partners.map((partner) => ({
-            ...partner,
-            discount: `${PARTNER_DISCOUNTS[tier][partner.id]}%`,
-          })),
-        }
-      : null,
+    discounts: hasDiscounts ? getDiscounts(tier, driverTier) : null,
     sections,
   }
 }
@@ -355,75 +356,129 @@ const commissionCard = (tier) => ({
   value: `${COMMISSION_CASHBACK[tier]}%`,
   title: 'Commission cashback',
   message: 'After 150 rides',
-  image: 'walletCoins',
 })
 
+/** Opens the discounts list rather than a benefit page. */
 const fuelCard = (tier) => ({
   id: 'fuel',
   value: `${PARTNER_DISCOUNTS[tier]['circle-k']}%`,
   title: 'Fuel discount',
   message: 'At Circle K and Shell',
   image: 'gasStation',
+  opensDiscounts: true,
 })
 
 /** The profile's "Your … rewards" cards: each tier's top 3 benefits from the board (Bronze has only 2). */
 const TIER_HIGHLIGHTS = {
   bronze: [
-    { id: 'early-cashout', value: 'Free', title: 'Early cashout', message: '1 free early cashout', image: 'moneyStack' },
-    { id: 'destination', value: '1 a day', title: 'Destination trips', message: 'Trips towards your destination', image: 'mapPin' },
+    { id: 'early-cashout', value: 'Free', title: 'Early cashout', message: '1 free early cashout' },
+    { id: 'destination', value: '1 a day', title: 'Destination trips', message: 'Trips towards your destination' },
   ],
   silver: [
     commissionCard('silver'),
     fuelCard('silver'),
-    { id: 'support', value: 'Faster', title: 'Priority support', message: 'Get to an agent sooner', image: 'chat' },
+    { id: 'support', value: 'Faster', title: 'Priority support', message: 'Get to an agent sooner' },
   ],
   gold: [
     commissionCard('gold'),
-    { id: 'airport-queue', value: 'Priority', title: 'Airport queue', message: 'Move up the queue faster', image: 'airport' },
+    { id: 'airport-queue', value: 'Priority', title: 'Airport queue', message: 'Move up the queue faster' },
     fuelCard('gold'),
   ],
   platinum: [
     commissionCard('platinum'),
-    { id: 'area-preference', value: 'Top areas', title: 'Area preference', message: 'In the areas you prefer', image: 'areaMap' },
+    { id: 'area-preference', value: 'Top areas', title: 'Area preference', message: 'In the areas you prefer' },
     fuelCard('platinum'),
   ],
   diamond: [
     commissionCard('diamond'),
-    { id: 'tier-protection', value: 'Protected', title: 'Tier protection', message: 'Keep Diamond after a bad month', image: 'shield' },
+    { id: 'tier-protection', value: 'Protected', title: 'Tier protection', message: 'Keep Diamond after a bad month' },
     fuelCard('diamond'),
   ],
 }
 
-export const getTierHighlights = (driverTier) => TIER_HIGHLIGHTS[driverTier]
+export const getTierHighlights = (driverTier) =>
+  TIER_HIGHLIGHTS[driverTier].map((card) => ({ ...card, image: card.image ?? BENEFIT_DETAILS[card.id].image }))
 
 /* ─── Benefit detail ────────────────────────────────────────────── */
 
-export const BENEFIT_DETAILS = {
-  'scheduled-early': {
-    title: 'Early access to scheduled rides',
-    description: 'Get access to Scheduled Rides up to 7 days in advance instead of 6 hours.',
+/**
+ * One entry per benefit with its own page. `image` is shared with the benefit's highlight card.
+ * Entries without `tier` change with the tier (commission cashback), so the page is opened for a tier.
+ */
+const BENEFIT_DETAILS = {
+  'early-cashout': {
+    title: 'Free early cashout',
+    description: 'Cash out your earnings before the weekly payout once, without the usual fee.',
+    tier: 'bronze',
+    image: 'moneyStack',
+  },
+  destination: {
+    title: 'Trips towards your destination',
+    description: 'Use 1 destination token a day to get orders heading where you need to go.',
+    tier: 'bronze',
+    image: 'mapPin',
+  },
+  support: {
+    title: 'Priority support',
+    description: 'Your support requests skip ahead in the queue, so you reach an agent sooner.',
+    tier: 'silver',
+    image: 'chat',
+  },
+  commission: {
+    title: 'Commission cashback',
+    description: (tier) =>
+      `Get ${COMMISSION_CASHBACK[tier]}% of your commission back once you complete 150 rides in a month.`,
+    image: 'walletCoins',
+  },
+  'airport-queue': {
+    title: 'Airport queue priority',
+    description: 'Move up the airport queue faster and get your next order sooner.',
     tier: 'gold',
-    illustration: { width: 179, height: 116, crop: { left: '12.64%', top: '0%', width: '87.57%', height: '100%' } },
+    image: 'airport',
+  },
+  'area-preference': {
+    title: 'Area preference',
+    description: 'Get more orders in the areas you choose to drive in.',
+    tier: 'platinum',
+    image: 'areaMap',
+  },
+  'tier-protection': {
+    title: 'Tier protection',
+    description: 'Keep your Diamond tier through one bad month, without losing your benefits.',
+    tier: 'diamond',
+    image: 'shield',
   },
   scheduled: {
     title: 'Access to scheduled rides',
     description: 'Get access to Scheduled Rides that start within 6 hours from now and earn more with them.',
     tier: 'silver',
-    illustration: { width: 175, height: 115, crop: { left: '10.86%', top: '-0.19%', width: '89.14%', height: '100.38%' } },
+    image: 'carCalendar',
+  },
+  'scheduled-early': {
+    title: 'Early access to scheduled rides',
+    description: 'Get access to Scheduled Rides up to 7 days in advance instead of 6 hours.',
+    tier: 'gold',
+    image: 'carCalendar',
   },
 }
 
-/** The detail page's "Unlock benefit with …" block for the driver's current stats. */
-export function getBenefitUnlock(benefitId, driverTier) {
+export const hasBenefitDetail = (benefitId) => benefitId in BENEFIT_DETAILS
+
+/** The benefit page for `tier`'s version of the benefit, with the driver's progress toward that tier. */
+export function getBenefitDetail(benefitId, tier, driverTier) {
   const detail = BENEFIT_DETAILS[benefitId]
-  const { progress } = getTierRequirements(detail.tier, driverTier)
-  const row = (id) => progress.rows.find((entry) => entry.id === id)
+  const unlocksAt = detail.tier ?? tier
+  const { progress } = getTierRequirements(unlocksAt, driverTier)
+  const [points, ...otherRows] = progress.rows
   return {
-    ...detail,
-    reached: isTierReached(detail.tier, driverTier),
+    title: detail.title,
+    description: typeof detail.description === 'function' ? detail.description(unlocksAt) : detail.description,
+    image: detail.image,
+    tier: unlocksAt,
+    reached: isTierReached(unlocksAt, driverTier),
     requirementsSubtitle: progress.subtitle,
-    points: row('points'),
-    acceptance: row('acceptance'),
+    points,
+    otherRows,
     driverPoints: DRIVER_STATS[driverTier].points,
   }
 }
