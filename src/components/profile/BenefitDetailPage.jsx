@@ -18,6 +18,29 @@ function RequirementEnd({ row }) {
   return <ValueChange current={row.current} target={row.target} />
 }
 
+/** A plain stat row, or a meter filled in the tier colour with what's left underneath. */
+function UsageRow({ row, color, separator }) {
+  const end = <span className="py-0.5 bolt-font-body-m-compact-accent text-primary">{row.value ?? row.end}</span>
+  if (row.ratio === undefined) return <ListRow title={row.label} end={end} separator={separator} />
+
+  return (
+    <div className="relative px-6 py-3">
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        <span className="py-0.5 bolt-font-body-m-compact-regular text-primary">{row.label}</span>
+        {end}
+      </div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-neutral-secondary-hard" aria-hidden="true">
+        <div
+          className="h-full rounded-full transition-[width] duration-500"
+          style={{ width: `${row.ratio * 100}%`, backgroundColor: color }}
+        />
+      </div>
+      <p className="pt-2 bolt-font-body-s-regular text-secondary">{row.caption}</p>
+      {separator ? <span className="absolute inset-x-6 bottom-0 border-b border-separator" aria-hidden="true" /> : null}
+    </div>
+  )
+}
+
 /** Template for every benefit page: the benefit's illustration and copy, then what it takes to get it. */
 export default function BenefitDetailPage({ benefitId, tier, onBack, onOpenRewards }) {
   const { tier: driverTier } = useDriverTier()
@@ -48,21 +71,34 @@ export default function BenefitDetailPage({ benefitId, tier, onBack, onOpenRewar
                 <span style={{ color: TIER_COLORS[detail.tier].text }}>{tierName(detail.tier)}</span>
               </>
             }
-            subtitle={detail.requirementsSubtitle}
+            subtitle={detail.reached ? 'Your use this month' : detail.requirementsSubtitle}
             spacingClassName="pt-6 pb-2"
           />
-          <ListRow title={detail.points.label} end={<RequirementEnd row={detail.points} />} />
-          <div className="px-6 pb-4">
-            <PointsLadder points={detail.driverPoints} />
-          </div>
-          {detail.otherRows.map((row, index) => (
-            <ListRow
-              key={row.id}
-              title={row.label}
-              end={<RequirementEnd row={row} />}
-              separator={index < detail.otherRows.length - 1}
-            />
-          ))}
+          {detail.reached ? (
+            detail.usage.map((row, index) => (
+              <UsageRow
+                key={row.label}
+                row={row}
+                color={TIER_COLORS[detail.tier].solid}
+                separator={index < detail.usage.length - 1}
+              />
+            ))
+          ) : (
+            <>
+              <ListRow title={detail.points.label} end={<RequirementEnd row={detail.points} />} />
+              <div className="px-6 pb-4">
+                <PointsLadder points={detail.driverPoints} />
+              </div>
+              {detail.otherRows.map((row, index) => (
+                <ListRow
+                  key={row.id}
+                  title={row.label}
+                  end={<RequirementEnd row={row} />}
+                  separator={index < detail.otherRows.length - 1}
+                />
+              ))}
+            </>
+          )}
         </div>
       </div>
 

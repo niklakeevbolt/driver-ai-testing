@@ -402,69 +402,193 @@ export const getTierHighlights = (driverTier) =>
 /* ─── Benefit detail ────────────────────────────────────────────── */
 
 /**
- * One entry per benefit with its own page. `image` is shared with the benefit's highlight card.
+ * One entry per shown benefit. `image` is shared with the benefit's highlight card.
  * Entries without `tier` change with the tier (commission cashback), so the page is opened for a tier.
+ *
+ * `usage` is this month's use once the benefit is unlocked (prototype values). A `total` makes it a
+ * meter ("5 of 8 used"); a `value` is a plain stat.
  */
 const BENEFIT_DETAILS = {
   'early-cashout': {
     title: 'Free early cashout',
-    description: 'Cash out your earnings before the weekly payout once, without the usual fee.',
+    description: 'Cash out your earnings before the weekly payout once a month, without the usual fee.',
     tier: 'bronze',
     image: 'moneyStack',
+    usage: [{ label: 'Free early cashouts', used: 1, total: 1 }],
   },
   destination: {
     title: 'Trips towards your destination',
-    description: 'Use 1 destination token a day to get orders heading where you need to go.',
+    description: 'Use destination tokens to get orders heading where you need to go.',
     tier: 'bronze',
     image: 'mapPin',
+    usage: [{ label: 'Trips towards destination', used: 5, total: 8 }],
   },
   support: {
     title: 'Priority support',
     description: 'Your support requests skip ahead in the queue, so you reach an agent sooner.',
     tier: 'silver',
     image: 'chat',
+    usage: [
+      { label: 'Priority requests', value: '2' },
+      { label: 'Average wait', value: '3 min' },
+    ],
   },
-  commission: {
-    title: 'Commission cashback',
-    description: (tier) =>
-      `Get ${COMMISSION_CASHBACK[tier]}% of your commission back once you complete 150 rides in a month.`,
-    image: 'walletCoins',
-  },
-  'airport-queue': {
-    title: 'Airport queue priority',
-    description: 'Move up the airport queue faster and get your next order sooner.',
-    tier: 'gold',
-    image: 'airport',
-  },
-  'area-preference': {
-    title: 'Area preference',
-    description: 'Get more orders in the areas you choose to drive in.',
-    tier: 'platinum',
-    image: 'areaMap',
+  'gold-trial': {
+    title: 'Gold+ trial',
+    description: 'When you’re close to Gold, try Gold benefits for a week before you reach it.',
+    tier: 'silver',
+    image: 'hourglass',
+    usage: [{ label: 'Trial days', used: 3, total: 7 }],
   },
   'tier-protection': {
     title: 'Tier protection',
     description: 'Keep your Diamond tier through one bad month, without losing your benefits.',
     tier: 'diamond',
     image: 'shield',
+    usage: [{ label: 'Protected months', used: 0, total: 1, period: 'this year' }],
+  },
+  commission: {
+    title: 'Commission cashback',
+    description: (tier) =>
+      `Get ${COMMISSION_CASHBACK[tier]}% of your commission back once you complete 150 rides in a month.`,
+    image: 'walletCoins',
+    usage: (tier) => [
+      { label: 'Rides', used: 112, total: 150, end: '112 of 150 rides', caption: '38 more rides until cashback starts' },
+      { label: 'Cashback rate', value: `${COMMISSION_CASHBACK[tier]}%` },
+    ],
+  },
+  'busy-hour': {
+    title: 'Busy-hour cashback',
+    description: 'Earn extra cashback on every ride you complete during busy hours.',
+    tier: 'gold',
+    image: 'clock',
+    usage: [
+      { label: 'Busy-hour rides', value: '18' },
+      { label: 'Busy hours driven', value: '11 h' },
+    ],
+  },
+  'airport-queue': {
+    title: 'Airport queue priority',
+    description: 'Move up the airport queue faster and get your next order sooner.',
+    tier: 'gold',
+    image: 'airport',
+    usage: [
+      { label: 'Priority airport pickups', value: '6' },
+      { label: 'Average time saved', value: '14 min' },
+    ],
+  },
+  'airport-rematch': {
+    title: 'Airport rematch',
+    description: 'After an airport drop-off, get priority for your next order from the airport.',
+    tier: 'gold',
+    image: 'plane',
+    usage: [{ label: 'Rematches after drop-off', value: '4' }],
+  },
+  'short-trip': {
+    title: 'Short-trip queue protection',
+    description: 'Keep your airport queue spot when a pickup turns out to be a short trip.',
+    tier: 'gold',
+    image: 'parkingSign',
+    usage: [{ label: 'Queue spots kept', used: 1, total: 3 }],
+  },
+  'area-preference': {
+    title: 'Area preference',
+    description: 'Get more orders in the areas you choose to drive in.',
+    tier: 'platinum',
+    image: 'areaMap',
+    usage: [
+      { label: 'Orders in your areas', value: '41' },
+      { label: 'Share of all orders', value: '62%' },
+    ],
   },
   scheduled: {
     title: 'Access to scheduled rides',
     description: 'Get access to Scheduled Rides that start within 6 hours from now and earn more with them.',
     tier: 'silver',
     image: 'carCalendar',
+    usage: [{ label: 'Scheduled rides completed', value: '7' }],
+  },
+  'net-price': {
+    title: 'Net price and route preview',
+    description: 'See what you’ll earn after commission and the full route before you accept an order.',
+    tier: 'gold',
+    image: 'phoneCoins',
+    usage: [{ label: 'Orders previewed', value: '214' }],
   },
   'scheduled-early': {
     title: 'Early access to scheduled rides',
     description: 'Get access to Scheduled Rides up to 7 days in advance instead of 6 hours.',
     tier: 'gold',
     image: 'carCalendar',
+    usage: [{ label: 'Rides booked 1+ days ahead', value: '3' }],
+  },
+  'cash-toggle': {
+    title: 'Cash payment toggle',
+    description: 'Switch cash rides on or off whenever you like.',
+    tier: 'gold',
+    image: 'moneyBill',
+    usage: [{ label: 'Days with cash rides off', value: '9' }],
+  },
+  'high-value': {
+    title: 'High-value categories',
+    description: 'Get access to ride categories that pay more per trip.',
+    tier: 'gold',
+    image: 'speedometer',
+    usage: [{ label: 'High-value rides', value: '12' }],
+  },
+  'auto-accept': {
+    title: 'More auto-accept filters',
+    description: 'Choose which orders are accepted automatically with extra filters.',
+    tier: 'gold',
+    image: 'phoneCheck',
+    usage: [{ label: 'Auto-accepted orders', value: '57' }],
+  },
+  'bolt-food': {
+    title: 'Bolt Food discount',
+    description: 'Save on your own Bolt Food orders.',
+    tier: 'gold',
+    image: 'coupon',
+    usage: [{ label: 'Discounted orders', used: 2, total: 4 }],
+  },
+  'bolt-plus': {
+    title: '3 months of Bolt Plus',
+    description: 'Get a free Bolt Plus membership for 3 months.',
+    tier: 'gold',
+    image: 'giftBox',
+    usage: [{ label: 'Free months', used: 1, total: 3, period: 'so far' }],
+  },
+  'bolt-money': {
+    title: 'Bolt Money card cashback',
+    description: 'Get cashback when you pay for fuel and EV charging with your Bolt Money card.',
+    tier: 'gold',
+    image: 'bankCard',
+    usage: [{ label: 'Payments with cashback', value: '12' }],
+  },
+  'most-wanted-brands': {
+    title: 'Most wanted brands',
+    description: 'Deals from top brands on fuel, groceries, mobile and health.',
+    tier: 'silver',
+    image: 'ticket',
+    usage: [{ label: 'Deals redeemed', value: '3' }],
   },
 }
 
 export const hasBenefitDetail = (benefitId) => benefitId in BENEFIT_DETAILS
 
-/** The benefit page for `tier`'s version of the benefit, with the driver's progress toward that tier. */
+const usageRow = ({ label, used, total, value, end, caption, period = 'this month' }) =>
+  total === undefined
+    ? { label, value }
+    : {
+        label,
+        ratio: used / total,
+        end: end ?? `${used} of ${total} used`,
+        caption: caption ?? `${total - used} left ${period}`,
+      }
+
+/**
+ * The benefit page for `tier`'s version of the benefit: this month's use once the driver has it,
+ * otherwise the driver's progress toward that tier.
+ */
 export function getBenefitDetail(benefitId, tier, driverTier) {
   const detail = BENEFIT_DETAILS[benefitId]
   const unlocksAt = detail.tier ?? tier
@@ -476,6 +600,7 @@ export function getBenefitDetail(benefitId, tier, driverTier) {
     image: detail.image,
     tier: unlocksAt,
     reached: isTierReached(unlocksAt, driverTier),
+    usage: (typeof detail.usage === 'function' ? detail.usage(unlocksAt) : detail.usage).map(usageRow),
     requirementsSubtitle: progress.subtitle,
     points,
     otherRows,
