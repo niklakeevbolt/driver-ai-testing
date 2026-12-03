@@ -18,16 +18,17 @@ function RequirementEnd({ row }) {
 
 /**
  * A tier requirement: met ones are greyed out; with `focusTag`, unmet ones carry a "Focus area" tag.
+ * `tag` replaces that tag with a custom one under the label.
  * `end` overrides the value on the right; `children` render under the row (e.g. the points ladder).
  */
-export default function RequirementRow({ row, end, focusTag = false, separator = false, children }) {
+export default function RequirementRow({ row, end, tag, focusTag = false, separator = false, children }) {
   return (
     <div className="relative px-6 py-3">
       <div className={`transition-opacity duration-300 ${row.met ? 'opacity-50' : ''}`}>
         <div className="flex min-h-8 items-center">
           <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
             <p className="py-0.5 bolt-font-body-m-compact-regular text-primary">{row.label}</p>
-            {focusTag && row.met === false ? <FocusAreaTag /> : null}
+            {tag ?? (focusTag && row.met === false ? <FocusAreaTag /> : null)}
           </div>
           <div className="flex shrink-0 items-center ps-3">{end ?? <RequirementEnd row={row} />}</div>
         </div>

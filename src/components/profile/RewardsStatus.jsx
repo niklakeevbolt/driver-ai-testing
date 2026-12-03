@@ -38,6 +38,16 @@ export function LimitBadge({ children }) {
   )
 }
 
+/** Clay Badge, danger secondary: marks the metric that keeps inactive rewards locked. */
+export function ImproveToUnlockBadge() {
+  return (
+    <span className="inline-flex min-h-6 items-center gap-1 self-start rounded-[4px] bg-danger-secondary px-1.5 py-1 text-danger-primary">
+      <StatusIcon status="inactive" size={14} />
+      <span className="bolt-font-body-xs-compact-accent">Improve to unlock</span>
+    </span>
+  )
+}
+
 /** Clay Inline Notification (warning) on the profile, Figma 157:20085. */
 export function RewardsNotice({ rewardsStatus, onOpenRewards }) {
   const { id, notice } = rewardsStatus
@@ -62,7 +72,7 @@ export function RewardsStatusCard({ rewardsStatus, onOpenMetric }) {
   return (
     <div className={`rounded-[16px] p-4 ${inactive ? 'bg-danger-secondary' : 'bg-warning-secondary'}`} role="status">
       <div className="flex items-start gap-3">
-        <StatusIcon status="grace" className={inactive ? 'text-danger-primary' : 'text-warning-primary'} />
+        <StatusIcon status={id} className={inactive ? 'text-danger-primary' : 'text-warning-primary'} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <p className="py-0.5 bolt-font-body-m-compact-accent text-primary">{card.title}</p>

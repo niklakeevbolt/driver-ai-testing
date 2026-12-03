@@ -14,7 +14,7 @@ export default function TierRequirementsPage({ initialTier, onBack }) {
   const workingToward = rewardsStatus?.id === 'inactive' ? driverTier : (nextTier(driverTier) ?? driverTier)
   const { tier, dir, select } = useTierView(initialTier ?? workingToward)
   const { title, subtitle, progress, earning } = getTierRequirements(tier, driverTier, status)
-  const [pointsRow, ...otherRows] = progress.rows
+  const rows = [...progress.rows].sort((a, b) => Number(a.met !== false) - Number(b.met !== false))
 
   return (
     <div className="flex h-full flex-col bg-layer-floor-1">
@@ -27,11 +27,10 @@ export default function TierRequirementsPage({ initialTier, onBack }) {
 
         <TierSwitch key={`content-${tier}`} dir={dir} delayed>
           <SectionHeader title={progress.title} subtitle={progress.subtitle} spacingClassName="pt-6 pb-2" />
-          <RequirementRow row={pointsRow} focusTag>
-            <PointsLadder points={stats.points} className="pt-1" />
-          </RequirementRow>
-          {otherRows.map((row, index) => (
-            <RequirementRow key={row.id} row={row} focusTag separator={index < otherRows.length - 1} />
+          {rows.map((row, index) => (
+            <RequirementRow key={row.id} row={row} focusTag separator={index < rows.length - 1}>
+              {row.id === 'points' ? <PointsLadder points={stats.points} className="pt-1" /> : null}
+            </RequirementRow>
           ))}
         </TierSwitch>
 

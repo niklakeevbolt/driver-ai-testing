@@ -8,7 +8,7 @@ import CardDivider from './CardDivider.jsx'
 import ListRow, { LockedBadge } from './ListRow.jsx'
 import PointsLadder from './PointsLadder.jsx'
 import RequirementRow from './RequirementRow.jsx'
-import { RewardsStatusCard } from './RewardsStatus.jsx'
+import { ImproveToUnlockBadge, RewardsStatusCard } from './RewardsStatus.jsx'
 import SectionHeader from './SectionHeader.jsx'
 import TierCoin from './TierCoin.jsx'
 import TierDiamond from './TierDiamond.jsx'
@@ -145,7 +145,12 @@ export default function RewardsPanel({
           onAction={() => onOpenRequirements(target)}
         />
         {summary.rows.map((row, index) => (
-          <RequirementRow key={row.id} row={row} separator={summary.showPoints || index < summary.rows.length - 1} />
+          <RequirementRow
+            key={row.id}
+            row={row}
+            tag={summary.relock ? <ImproveToUnlockBadge /> : undefined}
+            separator={summary.showPoints || index < summary.rows.length - 1}
+          />
         ))}
         {summary.showPoints ? <PointsProgress points={summary.points} goal={summary.pointsTarget} /> : null}
       </section>
