@@ -22,7 +22,7 @@ import SlidingTabPanels from '../components/SlidingTabPanels.jsx'
 import { useCountry } from '../context/CountryContext.jsx'
 import { useDriverTier } from '../context/DriverTierContext.jsx'
 import { COMPLIMENTS, METRICS, PROFILE } from '../data/profile.js'
-import { TIER_COLORS } from '../data/rewards.js'
+import { INACTIVE_HEADER_COLOR, TIER_COLORS } from '../data/rewards.js'
 import { formatMetric, tierName } from '../data/tierFlow.js'
 
 function MetricCard({ label, value, icon, badge, locked = false, stackLabel = false, className = '' }) {
@@ -281,7 +281,10 @@ export default function SidebarScreen({ goBack }) {
   return (
     <div className="screen flex flex-col overflow-hidden bg-layer-floor-1">
       <div className="scroll-content relative min-h-0 flex-1 overflow-x-hidden">
-        <HeaderGradient color={tierColors.bg} tops={isRewardsPage ? [-415, -294] : undefined} />
+        <HeaderGradient
+          color={rewardsStatus?.id === 'inactive' ? INACTIVE_HEADER_COLOR : tierColors.bg}
+          tops={isRewardsPage ? [-415, -294] : undefined}
+        />
 
         <div className="relative h-[100px] w-full shrink-0 pt-11">
           <div className="flex h-14 items-center px-3 pt-2">

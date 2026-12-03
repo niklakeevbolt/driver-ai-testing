@@ -12,3 +12,6 @@ export const TIER_COLORS = {
   platinum: { solid: '#687AAF', text: '#3F4F8C', bg: '#E0E8FC', onSolid: '#FFFFFF' },
   diamond: { solid: '#3F4D63', text: '#2E3B52', bg: '#E0F3FB', onSolid: '#FFFFFF' },
 }
+
+/** Header gradient while a tier's rewards are inactive. */
+export const INACTIVE_HEADER_COLOR = 'rgba(0, 0, 0, 0.08)'

@@ -1,5 +1,5 @@
 import { useDriverTier } from '../../context/DriverTierContext.jsx'
-import { TIER_COLORS } from '../../data/rewards.js'
+import { INACTIVE_HEADER_COLOR, TIER_COLORS } from '../../data/rewards.js'
 import { tierName } from '../../data/tierFlow.js'
 import FrameSequence from './FrameSequence.jsx'
 import HeaderGradient from './HeaderGradient.jsx'
@@ -43,7 +43,7 @@ export default function RewardsPage({ onClose, ...panelProps }) {
   return (
     <div className="flex h-full flex-col bg-layer-floor-1">
       <div className="scroll-content relative min-h-0 flex-1 overflow-x-hidden">
-        <HeaderGradient color={colors.bg} />
+        <HeaderGradient color={rewardsStatus?.id === 'inactive' ? INACTIVE_HEADER_COLOR : colors.bg} />
         <PageNavigationBar icon="close" onBack={onClose} transparent />
         <div className="relative flex flex-col items-center gap-[7px] pb-4">
           <HeroCoin tier={tier} inactive={rewardsStatus?.id === 'inactive'} />
