@@ -58,10 +58,11 @@ export function RewardsNotice({ rewardsStatus, onOpenRewards }) {
 /** Top of the Rewards tab / page while rewards are in a grace period or inactive. */
 export function RewardsStatusCard({ rewardsStatus, onOpenMetric }) {
   const { id, card, metric } = rewardsStatus
+  const inactive = id === 'inactive'
   return (
-    <div className="rounded-[16px] bg-warning-secondary p-4" role="status">
+    <div className={`rounded-[16px] p-4 ${inactive ? 'bg-danger-secondary' : 'bg-warning-secondary'}`} role="status">
       <div className="flex items-start gap-3">
-        <StatusIcon status={id} className="text-warning-primary" />
+        <StatusIcon status="grace" className={inactive ? 'text-danger-primary' : 'text-warning-primary'} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <p className="py-0.5 bolt-font-body-m-compact-accent text-primary">{card.title}</p>
@@ -74,7 +75,7 @@ export function RewardsStatusCard({ rewardsStatus, onOpenMetric }) {
           <p className="pt-1 bolt-font-body-s-regular text-primary">{card.message}</p>
         </div>
       </div>
-      {id === 'inactive' ? null : (
+      {inactive ? null : (
         <button
           type="button"
           onClick={onOpenMetric}

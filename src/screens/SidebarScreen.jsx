@@ -13,7 +13,7 @@ import HeaderGradient from '../components/profile/HeaderGradient.jsx'
 import PushedPage, { PUSHED_PAGE_EXIT_MS } from '../components/profile/PushedPage.jsx'
 import RewardsPage from '../components/profile/RewardsPage.jsx'
 import RewardsPanel from '../components/profile/RewardsPanel.jsx'
-import { LimitBadge, RewardsNotice } from '../components/profile/RewardsStatus.jsx'
+import { LimitBadge, RewardsNotice, StatusIcon } from '../components/profile/RewardsStatus.jsx'
 import TierBenefitsPage from '../components/profile/TierBenefitsPage.jsx'
 import TierRequirementsPage from '../components/profile/TierRequirementsPage.jsx'
 import SectionHeader from '../components/profile/SectionHeader.jsx'
@@ -174,7 +174,7 @@ function usePageStack() {
   return { pages, push, pop, popTo }
 }
 
-function RewardsPill({ tier, onClick }) {
+function RewardsPill({ tier, locked, onClick }) {
   return (
     <button
       type="button"
@@ -185,6 +185,7 @@ function RewardsPill({ tier, onClick }) {
         <TierDiamond size={20} style={{ color: TIER_COLORS[tier].text }} />
       </span>
       <span className="whitespace-nowrap bolt-font-body-s-accent text-primary">{tierName(tier)} rewards</span>
+      {locked ? <StatusIcon status="inactive" size={16} className="text-secondary" /> : null}
     </button>
   )
 }
@@ -300,7 +301,11 @@ export default function SidebarScreen({ goBack }) {
           <div className="relative">
             <div className="flex w-full flex-col items-center gap-4 py-2">
               {identity}
-              <RewardsPill tier={driverTier} onClick={() => push({ type: 'rewards' })} />
+              <RewardsPill
+                tier={driverTier}
+                locked={rewardsStatus?.id === 'inactive'}
+                onClick={() => push({ type: 'rewards' })}
+              />
             </div>
             <PerformancePanel
               stats={stats}
@@ -318,8 +323,9 @@ export default function SidebarScreen({ goBack }) {
                   <Tabs.Tab value="performance" className="flex-1">
                     Performance
                   </Tabs.Tab>
-                  <Tabs.Tab value="rewards" className="flex-1">
+                  <Tabs.Tab value="rewards" className="flex-1 gap-1">
                     Rewards
+                    {rewardsStatus?.id === 'inactive' ? <StatusIcon status="inactive" size={16} /> : null}
                   </Tabs.Tab>
                   <Tabs.Indicator />
                 </Tabs.List>

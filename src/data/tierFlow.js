@@ -85,11 +85,11 @@ export function getRewardsStatus(driverTier, status) {
         : `Improve your ${metricName} to unlock the rewards`,
     },
     card: {
-      title: isGrace ? `Grace period until ${GRACE_END}` : `${name} Rewards are inactive`,
+      title: isGrace ? `Grace period until ${GRACE_END}` : `Your ${name} Rewards are inactive`,
       chip: isGrace ? `${GRACE_DAYS_LEFT} days left` : null,
       message: isGrace
         ? `Your ${metricName} is over the ${name} limit. Bring it down to ${limit} or less by ${GRACE_END} to keep your rewards.`
-        : `Your ${metricName} stayed over the ${name} limit after the grace period. Bring it down to ${limit} or less to unlock your rewards again.`,
+        : `Improve your ${metricName} to unlock the rewards`,
     },
     rewardsSubtitle: isGrace ? `Active until ${GRACE_END}` : null,
   }
