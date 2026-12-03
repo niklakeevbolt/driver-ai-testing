@@ -74,18 +74,20 @@ export function RewardsStatusCard({ rewardsStatus, onOpenMetric }) {
           <p className="pt-1 bolt-font-body-s-regular text-primary">{card.message}</p>
         </div>
       </div>
-      <button
-        type="button"
-        onClick={onOpenMetric}
-        className="mt-3 flex w-full flex-col items-start gap-1 rounded-[12px] bg-layer-floor-1 px-4 py-3 text-start"
-      >
-        <span className="bolt-font-body-s-regular text-primary">{metric.label}</span>
-        <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-          <span className="bolt-font-heading-m-accent text-primary">{metric.current}</span>
-          <span className="bolt-font-body-m-compact-regular text-secondary">→ {metric.limit}</span>
-        </span>
-        <LimitBadge>{metric.badge}</LimitBadge>
-      </button>
+      {id === 'inactive' ? null : (
+        <button
+          type="button"
+          onClick={onOpenMetric}
+          className="mt-3 flex w-full flex-col items-start gap-1 rounded-[12px] bg-layer-floor-1 px-4 py-3 text-start"
+        >
+          <span className="bolt-font-body-s-regular text-primary">{metric.label}</span>
+          <span className="flex items-baseline gap-1.5 whitespace-nowrap">
+            <span className="bolt-font-heading-m-accent text-primary">{metric.current}</span>
+            <span className="bolt-font-body-m-compact-regular text-secondary">→ {metric.limit}</span>
+          </span>
+          <LimitBadge>{metric.badge}</LimitBadge>
+        </button>
+      )}
     </div>
   )
 }

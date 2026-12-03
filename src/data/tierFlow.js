@@ -91,7 +91,7 @@ export function getRewardsStatus(driverTier, status) {
         ? `Your ${metricName} is over the ${name} limit. Bring it down to ${limit} or less by ${GRACE_END} to keep your rewards.`
         : `Your ${metricName} stayed over the ${name} limit after the grace period. Bring it down to ${limit} or less to unlock your rewards again.`,
     },
-    rewardsSubtitle: isGrace ? `Active until ${GRACE_END}` : `Paused until your ${metricName} is ${limit} or less`,
+    rewardsSubtitle: isGrace ? `Active until ${GRACE_END}` : null,
   }
 }
 

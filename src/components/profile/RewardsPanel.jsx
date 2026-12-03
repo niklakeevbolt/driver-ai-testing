@@ -8,7 +8,7 @@ import CardDivider from './CardDivider.jsx'
 import ListRow, { LockedBadge } from './ListRow.jsx'
 import PointsLadder from './PointsLadder.jsx'
 import RequirementRow from './RequirementRow.jsx'
-import { RewardsStatusCard, StatusIcon } from './RewardsStatus.jsx'
+import { RewardsStatusCard } from './RewardsStatus.jsx'
 import SectionHeader from './SectionHeader.jsx'
 import TierCoin from './TierCoin.jsx'
 import TierDiamond from './TierDiamond.jsx'
@@ -20,20 +20,15 @@ function TierLabel({ tier }) {
   return <span style={{ color: TIER_COLORS[tier].text }}>{tierName(tier)}</span>
 }
 
-/**
- * Tier-tinted card: a glow of the tier colour behind the illustration and a light sheen on top.
- * `inactive` greys it out under a lock while the tier's rewards are paused.
- */
-function HighlightCard({ tier, value, title, message, image, inactive = false, onClick }) {
+/** Tier-tinted card: a glow of the tier colour behind the illustration and a light sheen on top. */
+function HighlightCard({ tier, value, title, message, image, onClick }) {
   const colors = TIER_COLORS[tier]
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`relative h-[148px] w-[264px] shrink-0 overflow-hidden rounded-[20px] text-left shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-[transform,filter,opacity] duration-300 active:scale-[0.98] ${
-        inactive ? 'opacity-60 grayscale' : ''
-      }`}
+      className="relative h-[148px] w-[264px] shrink-0 overflow-hidden rounded-[20px] text-left shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-transform duration-300 active:scale-[0.98]"
       style={{
         backgroundColor: colors.bg,
         backgroundImage: [
@@ -46,14 +41,10 @@ function HighlightCard({ tier, value, title, message, image, inactive = false, o
         className="pointer-events-none absolute inset-0 rounded-[20px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.7)]"
         aria-hidden="true"
       />
-      {inactive ? (
-        <StatusIcon status="inactive" size={16} className="absolute right-4 bottom-4 text-secondary" />
-      ) : (
-        <span className="absolute right-4 bottom-4" style={{ color: colors.solid }} aria-hidden="true">
-          <TierDiamond size={14} />
-          <TierDiamond size={8} className="absolute -top-2 -left-2.5 opacity-60" />
-        </span>
-      )}
+      <span className="absolute right-4 bottom-4" style={{ color: colors.solid }} aria-hidden="true">
+        <TierDiamond size={14} />
+        <TierDiamond size={8} className="absolute -top-2 -left-2.5 opacity-60" />
+      </span>
       <img
         alt=""
         src={BENEFIT_ILLUSTRATIONS[image]}
@@ -100,39 +91,43 @@ export default function RewardsPanel({
   const { tier: driverTier, status, rewardsStatus } = useDriverTier()
   const summary = getUnlockSummary(driverTier, status)
   const { target, rewards } = summary
+  const paused = rewardsStatus?.id === 'inactive'
 
   return (
     <div className="flex w-full flex-col pb-[31px]">
       {rewardsStatus ? (
-        <div className="px-6 pt-5">
+        <div className={`px-6 pt-5 ${paused ? 'pb-5' : ''}`}>
           <RewardsStatusCard rewardsStatus={rewardsStatus} onOpenMetric={() => onOpenRequirements(driverTier)} />
         </div>
       ) : null}
-      <SectionHeader
-        title={
-          <>
-            {variant === 'page' ? 'Top' : 'Your'}
-            <TierCoin tier={driverTier} className={TITLE_COIN_CLASS} />
-            <TierLabel tier={driverTier} /> rewards
-          </>
-        }
-        subtitle={rewardsStatus?.rewardsSubtitle}
-        action="View all"
-        onAction={() => onOpenBenefits(driverTier)}
-      />
-      <div className="flex gap-3 overflow-x-auto px-6 pt-3 pb-[26px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {getTierHighlights(driverTier).map((reward) => (
-          <HighlightCard
-            key={reward.id}
-            tier={driverTier}
-            {...reward}
-            inactive={rewardsStatus?.id === 'inactive'}
-            onClick={() =>
-              reward.opensDiscounts ? onOpenDiscounts(driverTier) : onOpenBenefit(reward.id, driverTier)
+      {paused ? null : (
+        <>
+          <SectionHeader
+            title={
+              <>
+                {variant === 'page' ? 'Top' : 'Your'}
+                <TierCoin tier={driverTier} className={TITLE_COIN_CLASS} />
+                <TierLabel tier={driverTier} /> rewards
+              </>
             }
+            subtitle={rewardsStatus?.rewardsSubtitle}
+            action="View all"
+            onAction={() => onOpenBenefits(driverTier)}
           />
-        ))}
-      </div>
+          <div className="flex gap-3 overflow-x-auto px-6 pt-3 pb-[26px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {getTierHighlights(driverTier).map((reward) => (
+              <HighlightCard
+                key={reward.id}
+                tier={driverTier}
+                {...reward}
+                onClick={() =>
+                  reward.opensDiscounts ? onOpenDiscounts(driverTier) : onOpenBenefit(reward.id, driverTier)
+                }
+              />
+            ))}
+          </div>
+        </>
+      )}
 
       <CardDivider />
 
