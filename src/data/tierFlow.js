@@ -187,7 +187,11 @@ function progressSubtitle(rows) {
   return met === scored.length ? `All ${met} requirements met` : `${met} of ${scored.length} requirements met`
 }
 
-function requirementsSubtitle(tier, driverTier) {
+function requirementsSubtitle(tier, driverTier, status) {
+  if (tier === driverTier && TIER_REQUIREMENTS[tier].quality) {
+    if (status === 'inactive') return 'Meet every requirement to unlock your rewards again'
+    if (status === 'grace') return `Meet every requirement by ${GRACE_END} to keep your rewards`
+  }
   if (tier === driverTier) return 'Your current tier this month'
   if (tier === 'bronze') return 'Entry tier, open to every driver'
   if (isTierReached(tier, driverTier)) return `You’ve already passed ${tierName(tier)}`
@@ -198,7 +202,7 @@ export function getTierRequirements(tier, driverTier, status = 'active') {
   const rows = requirementRows(TIER_REQUIREMENTS[tier], getDriverStats(driverTier, status))
   return {
     title: `${tierName(tier)} requirements`,
-    subtitle: requirementsSubtitle(tier, driverTier),
+    subtitle: requirementsSubtitle(tier, driverTier, status),
     progress: { title: 'Your progress', subtitle: progressSubtitle(rows), rows },
     earning: EARNING_POINTS,
   }
@@ -379,29 +383,38 @@ export function getTierBenefits(tier, driverTier) {
 
 /* ─── Profile summary ───────────────────────────────────────────── */
 
-/** What the profile Rewards tab shows: the next tier to unlock (or Diamond to keep) and its new rewards. */
+/**
+ * What the profile Rewards tab shows: the next tier to unlock (or Diamond to keep) and its new rewards.
+ * While inactive the driver works toward their own tier again, so it shows that tier's paused rewards.
+ */
 export function getUnlockSummary(driverTier, status = 'active') {
-  const target = nextTier(driverTier) ?? driverTier
-  const isTop = target === driverTier
+  const relock = effectiveStatus(driverTier, status) === 'inactive'
+  const target = relock ? driverTier : (nextTier(driverTier) ?? driverTier)
+  const isTop = !relock && target === driverTier
   const { rows } = getTierRequirements(target, driverTier, status).progress
-  const qualityRows = rows.filter((row) => row.id !== 'points')
+  const [pointsRow, ...qualityRows] = rows
   const unmet = rows.filter((row) => row.met === false).length
+  const focusFirst = [...qualityRows].sort((a, b) => Number(a.met) - Number(b.met))
 
   const rewards = BENEFITS.filter((benefit) => !benefit.kind && availableAt(benefit, target))
     .map((benefit) => resolveVersion(benefit, target, driverTier))
     .filter((benefit) => benefit.unlocksAt === target)
 
+  let subtitle = unmet === 0 ? `You meet every ${tierName(target)} requirement` : `Focus on ${unmet} of ${rows.length} requirements`
+  if (relock) subtitle = `Meet every requirement to unlock your rewards again`
+  let rewardsSubtitle = isTop ? `${rewards.length} rewards unlocked at ${tierName(target)}` : `${rewards.length} more rewards to unlock`
+  if (relock) rewardsSubtitle = `${rewards.length} rewards paused`
+
   return {
     target,
     isTop,
-    subtitle: unmet === 0 ? `You meet every ${tierName(target)} requirement` : `Focus on ${unmet} of ${rows.length} requirements`,
-    focus: qualityRows.find((row) => !row.met) ?? qualityRows[0],
-    points: DRIVER_STATS[driverTier].points,
+    relock,
+    subtitle,
+    rows: focusFirst,
+    pointsRow,
+    points: getDriverStats(driverTier, status).points,
     pointsTarget: TIER_REQUIREMENTS[target].points,
-    rewards: {
-      subtitle: isTop ? `${rewards.length} rewards unlocked at ${tierName(target)}` : `${rewards.length} more rewards to unlock`,
-      items: rewards.slice(0, 3),
-    },
+    rewards: { subtitle: rewardsSubtitle, items: rewards.slice(0, 3), locked: relock },
   }
 }
 

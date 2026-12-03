@@ -5,8 +5,9 @@ import { getTierHighlights, getUnlockSummary, tierName } from '../../data/tierFl
 import { BENEFIT_ICONS } from './benefitIcons.js'
 import { BENEFIT_ILLUSTRATIONS } from './benefitIllustrations.js'
 import CardDivider from './CardDivider.jsx'
-import ListRow, { LockedBadge, MetBadge } from './ListRow.jsx'
+import ListRow, { LockedBadge } from './ListRow.jsx'
 import PointsLadder from './PointsLadder.jsx'
+import RequirementRow from './RequirementRow.jsx'
 import { RewardsStatusCard, StatusIcon } from './RewardsStatus.jsx'
 import SectionHeader from './SectionHeader.jsx'
 import TierCoin from './TierCoin.jsx'
@@ -70,18 +71,17 @@ function HighlightCard({ tier, value, title, message, image, inactive = false, o
   )
 }
 
-function PointsProgress({ points, goal }) {
+function PointsProgress({ row, points, goal }) {
+  const value = (
+    <span className="flex whitespace-pre py-0.5">
+      <span className="bolt-font-body-m-compact-accent text-primary">{points}</span>
+      <span className="bolt-font-body-m-compact-regular text-secondary"> / {goal}</span>
+    </span>
+  )
   return (
-    <div className="px-6 pt-4 pb-0.5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="bolt-font-body-m-regular text-primary">Bolt Points</span>
-        <span className="flex whitespace-pre">
-          <span className="bolt-font-body-m-accent text-primary">{points}</span>
-          <span className="bolt-font-body-m-regular text-secondary"> / {goal}</span>
-        </span>
-      </div>
-      <PointsLadder points={points} className="mt-0.5" />
-    </div>
+    <RequirementRow row={{ ...row, label: 'Bolt Points' }} end={value}>
+      <PointsLadder points={points} className="pt-1" />
+    </RequirementRow>
   )
 }
 
@@ -99,7 +99,7 @@ export default function RewardsPanel({
 }) {
   const { tier: driverTier, status, rewardsStatus } = useDriverTier()
   const summary = getUnlockSummary(driverTier, status)
-  const { target, focus, rewards } = summary
+  const { target, rewards } = summary
 
   return (
     <div className="flex w-full flex-col pb-[31px]">
@@ -149,23 +149,10 @@ export default function RewardsPanel({
           action="View all"
           onAction={() => onOpenRequirements(target)}
         />
-        <div className="relative px-6 py-3">
-          <div className="flex min-h-8 items-center">
-            <span className="min-w-0 flex-1 py-0.5 bolt-font-body-m-compact-regular text-primary">{focus.label}</span>
-            {focus.met ? (
-              <span className="shrink-0 pl-3">
-                <MetBadge value={focus.current} />
-              </span>
-            ) : (
-              <span className="shrink-0 whitespace-nowrap py-0.5 pl-3 text-primary">
-                <span className="bolt-font-body-m-compact-accent">{focus.current}</span>
-                <span className="bolt-font-body-m-compact-regular"> → {focus.target}</span>
-              </span>
-            )}
-          </div>
-          <span className="absolute inset-x-6 bottom-0 border-b border-separator" aria-hidden="true" />
-        </div>
-        <PointsProgress points={summary.points} goal={summary.pointsTarget} />
+        {summary.rows.map((row) => (
+          <RequirementRow key={row.id} row={row} separator />
+        ))}
+        <PointsProgress row={summary.pointsRow} points={summary.points} goal={summary.pointsTarget} />
       </section>
 
       <div className="mt-2">
@@ -189,7 +176,7 @@ export default function RewardsPanel({
             key={reward.id}
             icon={BENEFIT_ICONS[reward.id]}
             title={reward.title}
-            end={reward.locked ? <LockedBadge tier={reward.unlocksAt} /> : null}
+            end={reward.locked || rewards.locked ? <LockedBadge tier={reward.unlocksAt} /> : null}
             separator={index < rewards.items.length - 1}
             onClick={reward.hasDetail ? () => onOpenBenefit(reward.id, reward.unlocksAt) : undefined}
           />

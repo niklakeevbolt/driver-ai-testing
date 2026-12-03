@@ -3,20 +3,15 @@ import { TIER_COLORS } from '../../data/rewards.js'
 import { getBenefitDetail, tierName } from '../../data/tierFlow.js'
 import { BENEFIT_ILLUSTRATIONS } from './benefitIllustrations.js'
 import CardDivider from './CardDivider.jsx'
-import ListRow, { MetBadge, ValueChange } from './ListRow.jsx'
+import ListRow from './ListRow.jsx'
 import { PageNavigationBar } from './PageNavigation.jsx'
 import PointsLadder from './PointsLadder.jsx'
+import RequirementRow from './RequirementRow.jsx'
 import SectionHeader from './SectionHeader.jsx'
 import TierCoin from './TierCoin.jsx'
 
 /** Button stack height (16 + 56 + 34 home-indicator inset), kept clear below the content. */
 const BUTTON_STACK_HEIGHT = 106
-
-function RequirementEnd({ row }) {
-  if (row.note) return <span className="py-0.5 bolt-font-body-m-compact-regular text-secondary">{row.note}</span>
-  if (row.met) return <MetBadge value={row.current} />
-  return <ValueChange current={row.current} target={row.target} />
-}
 
 /** A plain stat row, or a meter filled in the tier colour with what's left underneath. */
 function UsageRow({ row, color, separator }) {
@@ -85,17 +80,11 @@ export default function BenefitDetailPage({ benefitId, tier, onBack, onOpenRewar
             ))
           ) : (
             <>
-              <ListRow title={detail.points.label} end={<RequirementEnd row={detail.points} />} />
-              <div className="px-6 pb-4">
-                <PointsLadder points={detail.driverPoints} />
-              </div>
+              <RequirementRow row={detail.points}>
+                <PointsLadder points={detail.driverPoints} className="pt-1" />
+              </RequirementRow>
               {detail.otherRows.map((row, index) => (
-                <ListRow
-                  key={row.id}
-                  title={row.label}
-                  end={<RequirementEnd row={row} />}
-                  separator={index < detail.otherRows.length - 1}
-                />
+                <RequirementRow key={row.id} row={row} separator={index < detail.otherRows.length - 1} />
               ))}
             </>
           )}

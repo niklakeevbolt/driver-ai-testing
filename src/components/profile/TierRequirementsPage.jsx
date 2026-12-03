@@ -1,22 +1,18 @@
 import { useDriverTier } from '../../context/DriverTierContext.jsx'
 import { getTierRequirements, nextTier } from '../../data/tierFlow.js'
 import CardDivider from './CardDivider.jsx'
-import ListRow, { MetBadge, ValueChange } from './ListRow.jsx'
+import ListRow from './ListRow.jsx'
 import { PageNavigationBar, PageTitle } from './PageNavigation.jsx'
+import RequirementRow from './RequirementRow.jsx'
 import SectionHeader from './SectionHeader.jsx'
 import TierSelector, { TierSwitch, useTierView } from './TierSelector.jsx'
 import PointsLadder from './PointsLadder.jsx'
 
-function RequirementEnd({ row }) {
-  if (row.note) return <span className="py-0.5 bolt-font-body-m-compact-regular text-secondary">{row.note}</span>
-  if (row.met) return <MetBadge value={row.current} />
-  return <ValueChange current={row.current} target={row.target} emphasizeCurrent />
-}
-
-/** Opens on the tier the driver is working toward (Diamond drivers see their own). */
+/** Opens on the tier the driver is working toward: the next one, or their own while inactive or on Diamond. */
 export default function TierRequirementsPage({ initialTier, onBack }) {
-  const { tier: driverTier, status, stats } = useDriverTier()
-  const { tier, dir, select } = useTierView(initialTier ?? nextTier(driverTier) ?? driverTier)
+  const { tier: driverTier, status, stats, rewardsStatus } = useDriverTier()
+  const workingToward = rewardsStatus?.id === 'inactive' ? driverTier : (nextTier(driverTier) ?? driverTier)
+  const { tier, dir, select } = useTierView(initialTier ?? workingToward)
   const { title, subtitle, progress, earning } = getTierRequirements(tier, driverTier, status)
   const [pointsRow, ...otherRows] = progress.rows
 
@@ -31,17 +27,11 @@ export default function TierRequirementsPage({ initialTier, onBack }) {
 
         <TierSwitch key={`content-${tier}`} dir={dir} delayed>
           <SectionHeader title={progress.title} subtitle={progress.subtitle} spacingClassName="pt-6 pb-2" />
-          <ListRow title={pointsRow.label} end={<RequirementEnd row={pointsRow} />} />
-          <div className="px-6 pb-4">
-            <PointsLadder points={stats.points} />
-          </div>
+          <RequirementRow row={pointsRow}>
+            <PointsLadder points={stats.points} className="pt-1" />
+          </RequirementRow>
           {otherRows.map((row, index) => (
-            <ListRow
-              key={row.id}
-              title={row.label}
-              end={<RequirementEnd row={row} />}
-              separator={index < otherRows.length - 1}
-            />
+            <RequirementRow key={row.id} row={row} separator={index < otherRows.length - 1} />
           ))}
         </TierSwitch>
 
