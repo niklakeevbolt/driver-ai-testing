@@ -127,10 +127,12 @@ function PerformancePanel({ stats, variant, rewardsStatus, onOpenRewards }) {
 }
 
 /** Push stack for the rewards flow; pages stay mounted while their exit slide runs. */
-function usePageStack() {
-  const [pages, setPages] = useState([])
+function usePageStack(initialPages = []) {
+  const [pages, setPages] = useState(() =>
+    initialPages.map((page, index) => ({ ...page, id: index + 1, leaving: false })),
+  )
   const pagesRef = useRef(pages)
-  const nextId = useRef(0)
+  const nextId = useRef(initialPages.length)
   const timers = useRef([])
 
   useLayoutEffect(() => {
@@ -190,13 +192,15 @@ function RewardsPill({ tier, locked, onClick }) {
   )
 }
 
-export default function SidebarScreen({ goBack }) {
+/** `initialView: 'rewards'` opens straight on Rewards: the tab, or the pushed page in the page variant. */
+export default function SidebarScreen({ goBack, initialView = null }) {
   const country = useCountry()
   const { tier: driverTier, stats, variant, rewardsStatus } = useDriverTier()
   const tierColors = TIER_COLORS[driverTier]
   const isRewardsPage = variant === 'page'
-  const [tab, setTab] = useState('performance')
-  const { pages, push, pop, popTo } = usePageStack()
+  const openOnRewards = initialView === 'rewards'
+  const [tab, setTab] = useState(openOnRewards && !isRewardsPage ? 'rewards' : 'performance')
+  const { pages, push, pop, popTo } = usePageStack(openOnRewards && isRewardsPage ? [{ type: 'rewards' }] : [])
 
   const openRequirements = (tier) => push({ type: 'requirements', tier })
   const openBenefits = (tier) => push({ type: 'benefits', tier })

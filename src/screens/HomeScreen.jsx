@@ -1205,7 +1205,7 @@ export default function HomeScreen({ navigate, sidebarPhase, fabRef, hubFabRef, 
         </div>
       </div>
 
-      <EarningsIsland onOpenChange={setEarningsOpen} />
+      <EarningsIsland onOpenChange={setEarningsOpen} onOpenRewards={() => navigate('sidebar', { view: 'rewards' })} />
 
       <OpportunitiesSheet
         sheetTop={oppsSheetTop}

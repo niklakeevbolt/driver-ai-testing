@@ -9,18 +9,16 @@ import imgRouteStart from '../assets/earnings/route-marker-start.svg'
 import imgRouteLine from '../assets/earnings/route-line.svg'
 import imgRouteEnd from '../assets/earnings/route-marker-end.svg'
 import { useDriverTier } from '../context/DriverTierContext.jsx'
+import { INACTIVE_HEADER_COLOR, TIER_COLORS } from '../data/rewards.js'
 import { nextTier, tierName, tierPointsTarget } from '../data/tierFlow.js'
+import PointsLadder from '../components/profile/PointsLadder.jsx'
+import { StatusIcon } from '../components/profile/RewardsStatus.jsx'
+import TierCoin from '../components/profile/TierCoin.jsx'
 import { yesterdayStamp } from '../data/dates.js'
 
 const FF = { fontFamily: 'var(--font-sans)', fontFeatureSettings: 'var(--ffs)' }
 const ELEV2 = '0px 4px 12px rgba(0,0,0,0.2)'
 const NEUT  = 'rgba(0,45,30,0.07)'
-
-// Rewards progress, from Figma node 1873:43311. Two rectangles rather than an
-// exported asset so the fill keeps its 4px cap at any card width. Points, next
-// tier and fill ratio come from the same source as Profile → Rewards.
-const PROGRESS_TRACK = '#e1e5ea'
-const PROGRESS_FILL  = '#191f1c'
 
 // geometry — horizontal inset is fixed; card width tracks the phone screen so
 // left and right margins stay equal on any device width.
@@ -33,7 +31,8 @@ const MAIN_H_FULL = 206      // header + weekly/balance tiles + bottom pad (no w
 const MAIN_H_COMPACT = 82    // when any sub-card is expanded (amount + Today only)
 const CH = MAIN_H_FULL
 const LR_H_COL = 78,  LR_H_EXP = 228
-const BR_H_COL = 86,  BR_H_EXP = 198
+const BR_H_COL = 114, BR_H_EXP = 222
+const BR_LINE = 24          // a status message wraps to a second line
 
 function useHostWidth() {
   const ref = useRef(null)
@@ -72,12 +71,15 @@ function XIcon() {
 
 // phase: 'closed' | 'init' | 'open' | 'exiting'
 // subCard: null | 'lastRide' | 'boltRewards'
-export default function EarningsIsland({ onOpenChange }) {
+export default function EarningsIsland({ onOpenChange, onOpenRewards }) {
   const country = useCountry()
-  const { tier: driverTier, stats: driverStats } = useDriverTier()
+  const { tier: driverTier, stats: driverStats, rewardsStatus } = useDriverTier()
   const rewardsNextTier = nextTier(driverTier)
   const rewardsGoal = tierPointsTarget(rewardsNextTier ?? driverTier)
-  const rewardsFillRatio = Math.min(driverStats.points / rewardsGoal, 1)
+  const rewardsInactive = rewardsStatus?.id === 'inactive'
+  const tierColors = TIER_COLORS[driverTier]
+  const rewardsTint = rewardsInactive ? INACTIVE_HEADER_COLOR : tierColors.bg
+  const brExtra = rewardsStatus ? BR_LINE : 0
   const [phase, setPhase]         = useState('closed')
   const [showCards, setShowCards] = useState(false)
   const [subCard, setSubCard]     = useState(null)
@@ -154,7 +156,7 @@ export default function EarningsIsland({ onOpenChange }) {
   const lrTop      = TOP + mainH + 8
   const lrH        = subCard === 'lastRide'    ? LR_H_EXP : LR_H_COL
   const boltTop    = lrTop + lrH + 8
-  const brH        = subCard === 'boltRewards' ? BR_H_EXP : BR_H_COL
+  const brH        = subCard === 'boltRewards' ? BR_H_EXP + brExtra : BR_H_COL
   const dismissTop = boltTop + brH + 8
 
   const lrExpanded = subCard === 'lastRide'
@@ -392,56 +394,70 @@ export default function EarningsIsland({ onOpenChange }) {
           pointerEvents: showSub ? 'auto' : 'none',
         }}
       >
-        {/* Icon + number + label — always at top: 12 */}
+        {/* Tier tint, like the profile header gradient */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute', inset: 0,
+            background: `linear-gradient(180deg, ${rewardsTint} 0%, rgba(255,255,255,0) 100%)`,
+            pointerEvents: 'none',
+          }}
+        />
+
+        {/* Coin + points + label — always at top: 12 */}
         <div style={{
           position: 'absolute', top: 12, left: 0, right: 0,
           display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <img src={imgDiamond} alt="" style={{ width: 20, height: 20, display: 'block' }} />
+            <TierCoin tier={driverTier} size={24} shadow="tight" style={rewardsInactive ? { filter: 'grayscale(1)' } : undefined} />
             <span style={{ ...FF, fontSize: 24, fontWeight: 600, color: '#2a313c', letterSpacing: '-0.48px', lineHeight: '30px' }}>{driverStats.points}</span>
           </div>
-          <p style={{ ...FF, fontSize: 16, fontWeight: 400, color: '#191f1c', letterSpacing: '-0.176px', lineHeight: '24px' }}>
-            Bolt Rewards
+          <p style={{ ...FF, fontSize: 16, fontWeight: 400, color: '#191f1c', letterSpacing: '-0.176px', lineHeight: '24px', display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span>
+              <span style={{ color: tierColors.text, fontWeight: 600 }}>{tierName(driverTier)}</span> Rewards
+            </span>
+            {rewardsInactive ? <StatusIcon status="inactive" size={16} className="text-secondary" /> : null}
           </p>
         </div>
 
-        {/* Progress bar — always at top:78, flush with the card edges */}
-        <div style={{
-          position: 'absolute', left: 0, right: 0, height: 8,
-          top: 78, background: PROGRESS_TRACK,
-        }}>
-          <div style={{
-            width: `${rewardsFillRatio * 100}%`, height: '100%',
-            background: PROGRESS_FILL, borderRadius: '0 4px 4px 0',
-          }} />
+        {/* Points ladder — the same one as Profile → Rewards */}
+        <div style={{ position: 'absolute', top: 70, left: PAD, right: PAD }}>
+          <PointsLadder points={driverStats.points} />
         </div>
 
-        {/* Expanded detail — fades in as height grows past 86px */}
+        {/* Expanded detail — fades in as height grows past the collapsed card */}
         <div style={{
-          position: 'absolute', top: 90, left: 0, right: 0, bottom: 0,
+          position: 'absolute', top: BR_H_COL - 4, left: 0, right: 0, bottom: 0,
           opacity: brExpanded ? 1 : 0,
           transition: brExpanded ? 'opacity 0.2s ease-out 0.15s' : 'opacity 0.1s ease-in',
           pointerEvents: brExpanded ? 'auto' : 'none',
         }}>
-          {/* "Earn more" text — top:98 in card → top:8 inside this div */}
           <p style={{
             position: 'absolute', top: 8, left: PAD, right: PAD,
             ...FF, fontSize: 16, fontWeight: 400, color: 'rgba(0,10,7,0.63)',
             letterSpacing: '-0.176px', lineHeight: '24px',
           }}>
-            {rewardsNextTier
-              ? `Earn ${rewardsGoal - driverStats.points} more points to achieve ${tierName(rewardsNextTier)}`
-              : 'You have reached the top tier'}
+            {rewardsStatus
+              ? rewardsStatus.notice.message
+              : rewardsNextTier
+                ? `Earn ${rewardsGoal - driverStats.points} more points to achieve ${tierName(rewardsNextTier)}`
+                : 'You have reached the top tier'}
           </p>
 
-          {/* "Open Bolt Rewards" button — top:138 in card → top:48 inside this div */}
-          <button style={{
-            position: 'absolute', top: 48, left: PAD, right: PAD,
-            height: 48, borderRadius: 9600,
-            background: NEUT,
-            ...FF, fontSize: 16, fontWeight: 600, color: '#191f1c', letterSpacing: '-0.176px',
-          }}>
+          <button
+            onClick={(event) => {
+              event.stopPropagation()
+              close()
+              onOpenRewards?.()
+            }}
+            style={{
+              position: 'absolute', top: 48 + brExtra, left: PAD, right: PAD,
+              height: 48, borderRadius: 9600,
+              background: NEUT,
+              ...FF, fontSize: 16, fontWeight: 600, color: '#191f1c', letterSpacing: '-0.176px',
+            }}
+          >
             Open Bolt Rewards
           </button>
         </div>

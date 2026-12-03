@@ -68,6 +68,7 @@ export default function App() {
   }, [darkMode])
 
   const [sidebarPhase, setSidebarPhase] = useState('closed')
+  const [sidebarView, setSidebarView] = useState(null)
   const [hubPhase, setHubPhase] = useState('closed')
 
   const closeTimer = useRef(null)
@@ -120,8 +121,9 @@ export default function App() {
     setScreen(to)
   }, [sidebarPhase, hubPhase, closeSidebar, closeHub])
 
-  const navigate = useCallback((to) => {
+  const navigate = useCallback((to, options) => {
     if (to === 'sidebar' && sidebarPhase === 'closed' && hubPhase === 'closed') {
+      setSidebarView(options?.view ?? null)
       openSidebar()
       return
     }
@@ -200,7 +202,7 @@ export default function App() {
 
       {sidebarPhase !== 'closed' ? (
         <div style={sidebarStyle}>
-          <SidebarScreen navigate={navigate} goBack={goBack} />
+          <SidebarScreen navigate={navigate} goBack={goBack} initialView={sidebarView} />
         </div>
       ) : null}
 
