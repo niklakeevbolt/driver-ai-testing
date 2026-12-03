@@ -13,6 +13,7 @@ import HeaderGradient from '../components/profile/HeaderGradient.jsx'
 import PushedPage, { PUSHED_PAGE_EXIT_MS } from '../components/profile/PushedPage.jsx'
 import RewardsPage from '../components/profile/RewardsPage.jsx'
 import RewardsPanel from '../components/profile/RewardsPanel.jsx'
+import { LimitBadge, RewardsNotice } from '../components/profile/RewardsStatus.jsx'
 import TierBenefitsPage from '../components/profile/TierBenefitsPage.jsx'
 import TierRequirementsPage from '../components/profile/TierRequirementsPage.jsx'
 import SectionHeader from '../components/profile/SectionHeader.jsx'
@@ -24,7 +25,7 @@ import { COMPLIMENTS, METRICS, PROFILE } from '../data/profile.js'
 import { TIER_COLORS } from '../data/rewards.js'
 import { formatMetric, tierName } from '../data/tierFlow.js'
 
-function MetricCard({ label, value, icon, stackLabel = false, className = '' }) {
+function MetricCard({ label, value, icon, badge, stackLabel = false, className = '' }) {
   return (
     <button
       type="button"
@@ -43,6 +44,7 @@ function MetricCard({ label, value, icon, stackLabel = false, className = '' }) 
           {icon ? <img alt="" src={icon} className="size-6 shrink-0" /> : null}
           <span className="whitespace-nowrap bolt-font-heading-m-accent text-primary">{value}</span>
         </div>
+        {badge ? <LimitBadge>{badge}</LimitBadge> : null}
       </div>
     </button>
   )
@@ -62,27 +64,44 @@ function ComplimentRow({ text, separator }) {
   )
 }
 
-function PerformancePanel({ stats, variant }) {
+/** In a grace period or inactive state (Figma 160:20782) the notice and the slipped metric lead the panel. */
+function PerformancePanel({ stats, variant, rewardsStatus, onOpenRewards }) {
   const accepted = { ...METRICS.accepted, value: formatMetric('acceptance', stats.acceptance) }
   const cancelled = {
     label: variant === 'page' ? METRICS.driverScore.label : METRICS.cancelled.label,
     value: formatMetric('cancellation', stats.cancellation),
   }
+  const rating = { label: METRICS.rating.label, value: formatMetric('rating', stats.rating), icon: iconStar }
 
   return (
     <div className="flex w-full flex-col pb-6">
-      <div className="flex w-full flex-col gap-2 px-6 py-7">
-        <MetricCard label={METRICS.rating.label} value={formatMetric('rating', stats.rating)} icon={iconStar} />
-        <div className="flex w-full gap-2">
-          <MetricCard label={accepted.label} value={accepted.value} stackLabel className="min-w-0 flex-1" />
+      {rewardsStatus ? (
+        <div className="flex w-full flex-col gap-2 px-6 py-7">
+          <RewardsNotice rewardsStatus={rewardsStatus} onOpenRewards={onOpenRewards} />
           <MetricCard
-            label={cancelled.label}
-            value={cancelled.value}
-            stackLabel={variant !== 'page'}
-            className="min-w-0 flex-1"
+            label={rewardsStatus.metric.label}
+            value={rewardsStatus.metric.current}
+            badge={rewardsStatus.metric.badge}
           />
+          <div className="flex w-full gap-2">
+            <MetricCard {...rating} className="min-w-0 flex-1" />
+            <MetricCard label={accepted.label} value={accepted.value} className="min-w-0 flex-1" />
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="flex w-full flex-col gap-2 px-6 py-7">
+          <MetricCard {...rating} />
+          <div className="flex w-full gap-2">
+            <MetricCard label={accepted.label} value={accepted.value} stackLabel className="min-w-0 flex-1" />
+            <MetricCard
+              label={cancelled.label}
+              value={cancelled.value}
+              stackLabel={variant !== 'page'}
+              className="min-w-0 flex-1"
+            />
+          </div>
+        </div>
+      )}
 
       <CardDivider />
 
@@ -172,7 +191,7 @@ function RewardsPill({ tier, onClick }) {
 
 export default function SidebarScreen({ goBack }) {
   const country = useCountry()
-  const { tier: driverTier, stats, variant } = useDriverTier()
+  const { tier: driverTier, stats, variant, rewardsStatus } = useDriverTier()
   const tierColors = TIER_COLORS[driverTier]
   const isRewardsPage = variant === 'page'
   const [tab, setTab] = useState('performance')
@@ -283,7 +302,12 @@ export default function SidebarScreen({ goBack }) {
               {identity}
               <RewardsPill tier={driverTier} onClick={() => push({ type: 'rewards' })} />
             </div>
-            <PerformancePanel stats={stats} variant={variant} />
+            <PerformancePanel
+              stats={stats}
+              variant={variant}
+              rewardsStatus={rewardsStatus}
+              onOpenRewards={() => push({ type: 'rewards' })}
+            />
           </div>
         ) : (
           <>
@@ -307,7 +331,17 @@ export default function SidebarScreen({ goBack }) {
               className="relative"
               fitActive
               tabs={[
-                { id: 'performance', content: <PerformancePanel stats={stats} variant={variant} /> },
+                {
+                  id: 'performance',
+                  content: (
+                    <PerformancePanel
+                      stats={stats}
+                      variant={variant}
+                      rewardsStatus={rewardsStatus}
+                      onOpenRewards={() => setTab('rewards')}
+                    />
+                  ),
+                },
                 {
                   id: 'rewards',
                   content: <RewardsPanel {...panelProps} />,

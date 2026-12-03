@@ -43,8 +43,8 @@ function UsageRow({ row, color, separator }) {
 
 /** Template for every benefit page: the benefit's illustration and copy, then what it takes to get it. */
 export default function BenefitDetailPage({ benefitId, tier, onBack, onOpenRewards }) {
-  const { tier: driverTier } = useDriverTier()
-  const detail = getBenefitDetail(benefitId, tier ?? driverTier, driverTier)
+  const { tier: driverTier, status } = useDriverTier()
+  const detail = getBenefitDetail(benefitId, tier ?? driverTier, driverTier, status)
 
   return (
     <div className="relative flex h-full flex-col bg-layer-floor-1">

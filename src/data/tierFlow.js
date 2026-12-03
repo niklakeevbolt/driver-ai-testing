@@ -37,7 +37,63 @@ const DRIVER_STATS = {
   diamond: { points: 820, acceptance: 93, cancellation: 2, rating: 4.95 },
 }
 
-export const getDriverStats = (driverTier) => DRIVER_STATS[driverTier]
+/* ─── Rewards status ────────────────────────────────────────────── */
+
+/**
+ * Grace period: a quality metric slipped past the tier's limit; rewards stay on until the grace end
+ * date while the driver fixes it. Inactive: the grace period ran out, so rewards are off until the
+ * metric is back within the limit. Bronze has no quality limits, so it is always active.
+ */
+export const REWARDS_STATUSES = [
+  { id: 'active', label: 'Active' },
+  { id: 'grace', label: 'Grace period' },
+  { id: 'inactive', label: 'Inactive' },
+]
+
+const GRACE_END = 'Dec 5'
+const GRACE_DAYS_LEFT = 2
+/** Like the Rewards design, the slipped metric is the cancellation rate, 2 points over the tier's limit. */
+const SLIPPED_METRIC = 'cancellation'
+const SLIP = 2
+
+const effectiveStatus = (driverTier, status) => (TIER_REQUIREMENTS[driverTier].quality ? status : 'active')
+
+export function getDriverStats(driverTier, status = 'active') {
+  const stats = DRIVER_STATS[driverTier]
+  if (effectiveStatus(driverTier, status) === 'active') return stats
+  return { ...stats, [SLIPPED_METRIC]: TIER_REQUIREMENTS[driverTier].quality[SLIPPED_METRIC] + SLIP }
+}
+
+/** `null` while rewards are active; otherwise the copy for the profile notice and the Rewards status card. */
+export function getRewardsStatus(driverTier, status) {
+  const id = effectiveStatus(driverTier, status)
+  if (id === 'active') return null
+  const name = tierName(driverTier)
+  const metric = QUALITY_METRICS.find((entry) => entry.id === SLIPPED_METRIC)
+  const limit = metric.format(TIER_REQUIREMENTS[driverTier].quality[SLIPPED_METRIC])
+  const current = metric.format(getDriverStats(driverTier, id)[SLIPPED_METRIC])
+  const metricName = metric.label.toLowerCase()
+  const isGrace = id === 'grace'
+
+  return {
+    id,
+    metric: { id: metric.id, label: metric.label, current, limit, badge: `Limit for ${name}: ${limit}` },
+    notice: {
+      title: isGrace ? `Your ${name} Rewards are in a grace period until ${GRACE_END}` : `Your ${name} Rewards are inactive`,
+      message: isGrace
+        ? `Improve your ${metricName} to keep your rewards`
+        : `Improve your ${metricName} to unlock the rewards`,
+    },
+    card: {
+      title: isGrace ? `Grace period until ${GRACE_END}` : `${name} Rewards are inactive`,
+      chip: isGrace ? `${GRACE_DAYS_LEFT} days left` : null,
+      message: isGrace
+        ? `Your ${metricName} is over the ${name} limit. Bring it down to ${limit} or less by ${GRACE_END} to keep your rewards.`
+        : `Your ${metricName} stayed over the ${name} limit after the grace period. Bring it down to ${limit} or less to unlock your rewards again.`,
+    },
+    rewardsSubtitle: isGrace ? `Active until ${GRACE_END}` : `Paused until your ${metricName} is ${limit} or less`,
+  }
+}
 
 /* ─── Requirements ──────────────────────────────────────────────── */
 
@@ -138,8 +194,8 @@ function requirementsSubtitle(tier, driverTier) {
   return 'Meet all requirements by 30 Nov'
 }
 
-export function getTierRequirements(tier, driverTier) {
-  const rows = requirementRows(TIER_REQUIREMENTS[tier], DRIVER_STATS[driverTier])
+export function getTierRequirements(tier, driverTier, status = 'active') {
+  const rows = requirementRows(TIER_REQUIREMENTS[tier], getDriverStats(driverTier, status))
   return {
     title: `${tierName(tier)} requirements`,
     subtitle: requirementsSubtitle(tier, driverTier),
@@ -324,10 +380,10 @@ export function getTierBenefits(tier, driverTier) {
 /* ─── Profile summary ───────────────────────────────────────────── */
 
 /** What the profile Rewards tab shows: the next tier to unlock (or Diamond to keep) and its new rewards. */
-export function getUnlockSummary(driverTier) {
+export function getUnlockSummary(driverTier, status = 'active') {
   const target = nextTier(driverTier) ?? driverTier
   const isTop = target === driverTier
-  const { rows } = getTierRequirements(target, driverTier).progress
+  const { rows } = getTierRequirements(target, driverTier, status).progress
   const qualityRows = rows.filter((row) => row.id !== 'points')
   const unmet = rows.filter((row) => row.met === false).length
 
@@ -589,10 +645,10 @@ const usageRow = ({ label, used, total, value, end, caption, period = 'this mont
  * The benefit page for `tier`'s version of the benefit: this month's use once the driver has it,
  * otherwise the driver's progress toward that tier.
  */
-export function getBenefitDetail(benefitId, tier, driverTier) {
+export function getBenefitDetail(benefitId, tier, driverTier, status = 'active') {
   const detail = BENEFIT_DETAILS[benefitId]
   const unlocksAt = detail.tier ?? tier
-  const { progress } = getTierRequirements(unlocksAt, driverTier)
+  const { progress } = getTierRequirements(unlocksAt, driverTier, status)
   const [points, ...otherRows] = progress.rows
   return {
     title: detail.title,

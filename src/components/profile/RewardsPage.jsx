@@ -5,6 +5,7 @@ import FrameSequence from './FrameSequence.jsx'
 import HeaderGradient from './HeaderGradient.jsx'
 import { PageNavigationBar } from './PageNavigation.jsx'
 import RewardsPanel from './RewardsPanel.jsx'
+import { RewardsStatusChip } from './RewardsStatus.jsx'
 import TierCoin from './TierCoin.jsx'
 
 const sortedUrls = (modules) =>
@@ -20,10 +21,15 @@ const COIN_SEQUENCES = {
   gold: sortedUrls(import.meta.glob('../../assets/rewards/coin-gold-frames/*.png', { eager: true, import: 'default' })),
 }
 
-function HeroCoin({ tier }) {
+function HeroCoin({ tier, inactive }) {
   const frames = COIN_SEQUENCES[tier]
   return (
-    <div className={`flex size-[87px] items-center justify-center ${frames ? '' : 'pt-[3px]'}`} aria-hidden="true">
+    <div
+      className={`flex size-[87px] items-center justify-center transition-[filter,opacity] duration-300 ${frames ? '' : 'pt-[3px]'} ${
+        inactive ? 'opacity-60 grayscale' : ''
+      }`}
+      aria-hidden="true"
+    >
       {frames ? <FrameSequence key={tier} frames={frames} size={87} /> : <TierCoin tier={tier} size={84} />}
     </div>
   )
@@ -31,7 +37,7 @@ function HeroCoin({ tier }) {
 
 /** Variant 2 (Figma 112:14567): the Rewards tab content on its own page, under a large tier coin and title. */
 export default function RewardsPage({ onClose, ...panelProps }) {
-  const { tier } = useDriverTier()
+  const { tier, rewardsStatus } = useDriverTier()
   const colors = TIER_COLORS[tier]
 
   return (
@@ -40,10 +46,11 @@ export default function RewardsPage({ onClose, ...panelProps }) {
         <HeaderGradient color={colors.bg} />
         <PageNavigationBar icon="close" onBack={onClose} transparent />
         <div className="relative flex flex-col items-center gap-[7px] pb-4">
-          <HeroCoin tier={tier} />
+          <HeroCoin tier={tier} inactive={rewardsStatus?.id === 'inactive'} />
           <h1 className="text-center bolt-font-heading-l-accent" style={{ color: colors.text }}>
             {tierName(tier)} Rewards
           </h1>
+          {rewardsStatus ? <RewardsStatusChip rewardsStatus={rewardsStatus} /> : null}
         </div>
         <div className="relative">
           <RewardsPanel variant="page" {...panelProps} />

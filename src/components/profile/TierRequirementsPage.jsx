@@ -15,9 +15,9 @@ function RequirementEnd({ row }) {
 
 /** Opens on the tier the driver is working toward (Diamond drivers see their own). */
 export default function TierRequirementsPage({ initialTier, onBack }) {
-  const { tier: driverTier, stats } = useDriverTier()
+  const { tier: driverTier, status, stats } = useDriverTier()
   const { tier, dir, select } = useTierView(initialTier ?? nextTier(driverTier) ?? driverTier)
-  const { title, subtitle, progress, earning } = getTierRequirements(tier, driverTier)
+  const { title, subtitle, progress, earning } = getTierRequirements(tier, driverTier, status)
   const [pointsRow, ...otherRows] = progress.rows
 
   return (

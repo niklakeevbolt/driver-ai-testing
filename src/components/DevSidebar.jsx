@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { DeviceFrameTopBar } from '@shell'
 import { useDevTools } from '../context/DevToolsContext'
 import { REWARDS_VARIANTS, useDriverTier } from '../context/DriverTierContext.jsx'
-import { TIER_LADDER_ORDER } from '../data/tierFlow.js'
+import { REWARDS_STATUSES, TIER_LADDER_ORDER } from '../data/tierFlow.js'
 
 const FONT = 'var(--font-sans)'
 
@@ -210,6 +210,26 @@ function DriverTierScenarios() {
   )
 }
 
+function RewardsStatusScenarios() {
+  const { tier, status, setStatus } = useDriverTier()
+  return (
+    <CollapsibleSection
+      label="Rewards status"
+      description={
+        tier === 'bronze'
+          ? 'Bronze has no quality limits, so its rewards are always active.'
+          : 'Grace period or inactive rewards after the cancellation rate goes over the level limit.'
+      }
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {REWARDS_STATUSES.map(({ id, label }) => (
+          <ScenarioRow key={id} label={label} active={status === id} onClick={() => setStatus(id)} />
+        ))}
+      </div>
+    </CollapsibleSection>
+  )
+}
+
 export function InspectToggle() {
   const { inspectMode, setInspectMode } = useDevTools()
   return (
@@ -319,6 +339,12 @@ export default function DevSidebar({
 
         <div style={{ padding: '24px 0' }}>
           <DriverTierScenarios />
+        </div>
+
+        <div style={{ height: 1, background: 'var(--color-border-separator)', margin: '0 -24px' }} />
+
+        <div style={{ padding: '24px 0' }}>
+          <RewardsStatusScenarios />
         </div>
       </div>
     </div>
