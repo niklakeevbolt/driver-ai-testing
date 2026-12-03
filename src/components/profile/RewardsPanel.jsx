@@ -71,7 +71,7 @@ function HighlightCard({ tier, value, title, message, image, inactive = false, o
   )
 }
 
-function PointsProgress({ row, points, goal }) {
+function PointsProgress({ points, goal }) {
   const value = (
     <span className="flex whitespace-pre py-0.5">
       <span className="bolt-font-body-m-compact-accent text-primary">{points}</span>
@@ -79,7 +79,7 @@ function PointsProgress({ row, points, goal }) {
     </span>
   )
   return (
-    <RequirementRow row={{ ...row, label: 'Bolt Points' }} end={value}>
+    <RequirementRow row={{ label: 'Bolt Points' }} end={value}>
       <PointsLadder points={points} className="pt-1" />
     </RequirementRow>
   )
@@ -149,10 +149,10 @@ export default function RewardsPanel({
           action="View all"
           onAction={() => onOpenRequirements(target)}
         />
-        {summary.rows.map((row) => (
-          <RequirementRow key={row.id} row={row} separator />
+        {summary.rows.map((row, index) => (
+          <RequirementRow key={row.id} row={row} separator={summary.showPoints || index < summary.rows.length - 1} />
         ))}
-        <PointsProgress row={summary.pointsRow} points={summary.points} goal={summary.pointsTarget} />
+        {summary.showPoints ? <PointsProgress points={summary.points} goal={summary.pointsTarget} /> : null}
       </section>
 
       <div className="mt-2">

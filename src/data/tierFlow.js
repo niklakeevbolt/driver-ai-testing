@@ -394,7 +394,6 @@ export function getUnlockSummary(driverTier, status = 'active') {
   const { rows } = getTierRequirements(target, driverTier, status).progress
   const [pointsRow, ...qualityRows] = rows
   const unmet = rows.filter((row) => row.met === false).length
-  const focusFirst = [...qualityRows].sort((a, b) => Number(a.met) - Number(b.met))
 
   const rewards = BENEFITS.filter((benefit) => !benefit.kind && availableAt(benefit, target))
     .map((benefit) => resolveVersion(benefit, target, driverTier))
@@ -410,8 +409,8 @@ export function getUnlockSummary(driverTier, status = 'active') {
     isTop,
     relock,
     subtitle,
-    rows: focusFirst,
-    pointsRow,
+    rows: qualityRows.filter((row) => row.met === false),
+    showPoints: pointsRow.met === false || unmet === 0,
     points: getDriverStats(driverTier, status).points,
     pointsTarget: TIER_REQUIREMENTS[target].points,
     rewards: { subtitle: rewardsSubtitle, items: rewards.slice(0, 3), locked: relock },

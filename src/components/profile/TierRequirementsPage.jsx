@@ -27,11 +27,11 @@ export default function TierRequirementsPage({ initialTier, onBack }) {
 
         <TierSwitch key={`content-${tier}`} dir={dir} delayed>
           <SectionHeader title={progress.title} subtitle={progress.subtitle} spacingClassName="pt-6 pb-2" />
-          <RequirementRow row={pointsRow}>
+          <RequirementRow row={pointsRow} focusTag>
             <PointsLadder points={stats.points} className="pt-1" />
           </RequirementRow>
           {otherRows.map((row, index) => (
-            <RequirementRow key={row.id} row={row} separator={index < otherRows.length - 1} />
+            <RequirementRow key={row.id} row={row} focusTag separator={index < otherRows.length - 1} />
           ))}
         </TierSwitch>
 
