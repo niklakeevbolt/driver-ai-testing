@@ -13,7 +13,7 @@ import HeaderGradient from '../components/profile/HeaderGradient.jsx'
 import PushedPage, { PUSHED_PAGE_EXIT_MS } from '../components/profile/PushedPage.jsx'
 import RewardsPage from '../components/profile/RewardsPage.jsx'
 import RewardsPanel from '../components/profile/RewardsPanel.jsx'
-import { ImproveToUnlockBadge, LimitBadge, RewardsNotice, StatusIcon } from '../components/profile/RewardsStatus.jsx'
+import { LimitBadge, RewardsNotice, StatusIcon } from '../components/profile/RewardsStatus.jsx'
 import TierBenefitsPage from '../components/profile/TierBenefitsPage.jsx'
 import TierRequirementsPage from '../components/profile/TierRequirementsPage.jsx'
 import SectionHeader from '../components/profile/SectionHeader.jsx'
@@ -25,7 +25,7 @@ import { COMPLIMENTS, METRICS, PROFILE } from '../data/profile.js'
 import { INACTIVE_HEADER_COLOR, TIER_COLORS } from '../data/rewards.js'
 import { formatMetric, tierName } from '../data/tierFlow.js'
 
-function MetricCard({ label, value, icon, badge, locked = false, stackLabel = false, className = '' }) {
+function MetricCard({ label, value, icon, badge, stackLabel = false, className = '' }) {
   return (
     <button
       type="button"
@@ -44,12 +44,7 @@ function MetricCard({ label, value, icon, badge, locked = false, stackLabel = fa
           {icon ? <img alt="" src={icon} className="size-6 shrink-0" /> : null}
           <span className="whitespace-nowrap bolt-font-heading-m-accent text-primary">{value}</span>
         </div>
-        {badge || locked ? (
-          <div className="flex flex-wrap gap-1">
-            {badge ? <LimitBadge>{badge}</LimitBadge> : null}
-            {locked ? <ImproveToUnlockBadge /> : null}
-          </div>
-        ) : null}
+        {badge ? <LimitBadge>{badge}</LimitBadge> : null}
       </div>
     </button>
   )
@@ -87,7 +82,6 @@ function PerformancePanel({ stats, variant, rewardsStatus, onOpenRewards }) {
             label={rewardsStatus.metric.label}
             value={rewardsStatus.metric.current}
             badge={rewardsStatus.metric.badge}
-            locked={rewardsStatus.id === 'inactive'}
           />
           <div className="flex w-full gap-2">
             <MetricCard {...rating} className="min-w-0 flex-1" />
